@@ -62,34 +62,46 @@ tree_err_t node_dump_graph(const Tree* t, const Node* n, int* qur_num, FILE* out
     if (n == NULL) return TREE_OK;
     if (*qur_num > 4 * MAX_OF_NODES) return TREE_CORRYPTED;
 
+    char shape[256] = "box";
+    char fillcolor[256];
+    snprintf(fillcolor, sizeof(fillcolor), GV_USED_FILL);
+    char color[256];
+    snprintf(color, sizeof(color), GV_USED_BORDER);
+    if (n->type == VAR_TYPE) {
+        snprintf(shape, sizeof(shape), "ellipse");
+        snprintf(fillcolor, sizeof(fillcolor), GV_VARIABLE_FILL);
+        snprintf(color, sizeof(color), GV_VARIABLE_BORDER);
+    }
+    if (n->type == OP_TYPE) {
+        snprintf(shape, sizeof(shape), "triangle");
+        snprintf(fillcolor, sizeof(fillcolor), GV_OPERATION_FILL);
+        snprintf(color, sizeof(color), GV_OPERATION_BORDER);
+    }
+
     if (*qur_num == 0)  // корень
     {
-        fprintf(out, "  cell%d [fillcolor=\"" GV_HDR_FILL "\", color=\"" GV_HDR_BORDER
+        fprintf(out, "  cell%d [shape=\"%s\" , fillcolor=\"" GV_HDR_FILL "\", color=\"" GV_HDR_BORDER
                      "\","
-                     " label=\"ROOT\\n\\key: %d",
-                *qur_num, n->key);
+                     " label=\"ROOT\\nkey: %d", 
+                *qur_num, shape, n->key);
         fprintf(out, "\\ndata: ");
         print_data(out, n, t->var_table);
 
     } else {
         int is_free         = (n->type == NON_TYPE);
         int number_of_child = (n->left == NULL && n->right == NULL) ? 0 : ((n->right != NULL && n->left != NULL) ? 2 : 1);
-        char style[256]     = "POISON";
-        if (n->type == NUM_TYPE) snprintf(style, sizeof(style), "rounded");
-        if (n->type == VAR_TYPE) snprintf(style, sizeof(style), "ellipse");
-        if (n->type == OP_TYPE) snprintf(style, sizeof(style), "triangle");
         if (is_free) {
-            fprintf(out, "  cell%d [fillcolor=\"%s\", color=\"%s\", style=\"%s,filled,dashed\", label=\"key: %d[%d]\\n\\n",
+            fprintf(out, "  cell%d [fillcolor=\"%s\", color=\"%s\", style=\"rounded,filled,dashed\", label=\"key: %d[%d]\\n\\n",
                     *qur_num,
                     GV_FREE_FILL,
                     GV_FREE_BORDER,
-                    style,
                     n->key, number_of_child);
         } else {
-            fprintf(out, "  cell%d [fillcolor=\"%s\", color=\"%s\", label=\"key: %d[%d]\\n\\n",
+            fprintf(out, "  cell%d [shape=\"%s\", fillcolor=\"%s\", color=\"%s\", style=\"rounded,filled\", label=\"key: %d[%d]\\n\\n",
                     *qur_num,
-                    GV_USED_FILL,
-                    GV_USED_BORDER,
+                    shape,
+                    fillcolor,
+                    color,
                     n->key, number_of_child);
         }
         print_data(out, n, t->var_table);

@@ -62,7 +62,6 @@ _Noreturn void assert_fail(const char* file, int line,
                 o = stderr;
             else
                 o = fopen(outs[i], "a");
-            fprintf(stderr, "I WAS HERE\n");
             if (!o) continue;
             fputs(" ------------------------------- end dump -------------------------------\n", o);
             fflush(o);

@@ -58,9 +58,10 @@ dirs:
 	-@mkdir $(OBJ_DIR)\ds\tree
 	-@mkdir $(LOGS_DIR)
 	-@mkdir $(LOGS_DIR)\dot
-	-@mkdir $(LOGS_DIR)\png
+	-@mkdir $(LOGS_DIR)\svg
 	-@mkdir $(LOGS_DIR)\txt
 	-@mkdir $(LOGS_DIR)\html
+	-@mkdir $(LOGS_DIR)\svg
 
 # ============================================================================
 #  Линковка

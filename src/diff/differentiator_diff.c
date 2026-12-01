@@ -5,13 +5,14 @@
 #include "string.h"
 #include "tree_core.h"
 #include "tree_defs.h"
+#include "tree_dump.h"
 #include "tree_ops.h"
 #include "tree_validate.h"
 
 static Node* new_num(Tree* t, double val, tree_err_t* err) {  // создать числовой узел
     Node* n = NULL;
     *err    = tree_alloc_node(t, NUM_TYPE, (NodeElem){.num_data = val}, &n);
-    if (*err) return NULL;
+    CHECK_ERR();
     return n;
 }
 
@@ -19,15 +20,15 @@ static Node* clone_into(const Node* src, Tree* dst, tree_err_t* err) {  // кл�
     if (!src) return NULL;
 
     Node* left = clone_into(src->left, dst, err);
-    if (*err) return NULL;
+    CHECK_ERR();
     Node* right = clone_into(src->right, dst, err);
-    if (*err) return NULL;
+    CHECK_ERR();
 
     NodeElem d = src->data;
 
     Node* n = NULL;
     *err    = tree_alloc_node(dst, src->type, d, &n);
-    if (*err) return NULL;
+    CHECK_ERR();
     n->left = left;
     if (left) left->head = n;
     n->right = right;
@@ -52,7 +53,7 @@ static Node* new_binop(Tree* t, OpType op, Node* left, Node* right, tree_err_t* 
     }
     Node* n = NULL;
     *err    = tree_alloc_node(t, OP_TYPE, (NodeElem){.op_data = op}, &n);
-    if (*err) return NULL;
+    CHECK_ERR();
     n->left     = left;
     left->head  = n;
     n->right    = right;
@@ -67,7 +68,7 @@ static Node* new_unop(Tree* t, OpType op, Node* arg, tree_err_t* err) {  // со
     }
     Node* n = NULL;
     *err    = tree_alloc_node(t, OP_TYPE, (NodeElem){.op_data = op}, &n);
-    if (*err) return NULL;
+    CHECK_ERR();
     n->right  = arg;
     arg->head = n;
     return n;
@@ -103,26 +104,26 @@ static Node* diff_node(const Node* n, Tree* result, size_t var_idx, tree_err_t* 
             if (op == OP_SIN) {
                 // d/dx[sin(v)] = cos(v) * v'
                 Node* v_prime = diff_node(v, result, var_idx, err);
-                if (*err) return NULL;
+                CHECK_ERR();
                 Node* cos_v = new_unop(result, OP_COS, clone_into(v, result, err), err);
-                if (*err) return NULL;
+                CHECK_ERR();
                 return new_binop(result, OP_MUL, cos_v, v_prime, err);
             }
             if (op == OP_COS) {
                 // d/dx[cos(v)] = -sin(v) * v'
                 Node* v_prime = diff_node(v, result, var_idx, err);
-                if (*err) return NULL;
+                CHECK_ERR();
                 Node* sin_v   = new_unop(result, OP_SIN, clone_into(v, result, err), err);
                 Node* neg_sin = new_negate(result, sin_v, err);
-                if (*err) return NULL;
+                CHECK_ERR();
                 return new_binop(result, OP_MUL, neg_sin, v_prime, err);
             }
             if (op == OP_LN) {
                 // d/dx[ln(v)] = v' / v
                 Node* v_prime = diff_node(v, result, var_idx, err);
-                if (*err) return NULL;
+                CHECK_ERR();
                 Node* v_copy = clone_into(v, result, err);
-                if (*err) return NULL;
+                CHECK_ERR();
                 return new_binop(result, OP_DIV, v_prime, v_copy, err);
             }
 
@@ -236,5 +237,6 @@ tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
     if (!result->root) return TREE_CORRYPTED;
 
     tree_renumber(result);
+
     return tree_verify(result);
 }

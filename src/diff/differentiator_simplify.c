@@ -6,8 +6,13 @@
 #include "string.h"
 #include "tree_core.h"
 #include "tree_defs.h"
+#include "tree_dump.h"
 #include "tree_ops.h"
 #include "tree_validate.h"
+
+static bool is_null(const Node* n) {
+    return (n == NULL);
+}
 
 static bool is_num(const Node* n) {
     return n && n->type == NUM_TYPE;
@@ -40,11 +45,105 @@ static bool nodes_equal(const Node* a, const Node* b) {
     }
 }
 
-static void count_nodes(Node* n, size_t* count) {
-    if (!n) return;
+static tree_err_t count_nodes(Node* n, size_t* count) {
+    if (!n) return TREE_OK;
+    if (!count) return NULL_PTR;
+
     (*count)++;
-    count_nodes(n->left, count);
-    count_nodes(n->right, count);
+    tree_err_t err = TREE_OK;
+    err            = count_nodes(n->left, count);
+    if (err) {
+        return err;
+    }
+    return count_nodes(n->right, count);
+}
+
+void node_replacement(Node* n, Node* new_n, Tree* t) {  // замена узла
+    if (n->head) {
+        if (n->head->left == n)
+            n->head->left = new_n;
+        else if (n->head->right == n)
+            n->head->right = new_n;
+    } else {
+        t->root = new_n;  // был корень
+    }
+}
+
+static bool eval_binary_op(OpType op, double a, double b, double* result) {
+    switch (op) {
+        case OP_ADD:
+            *result = a + b;
+            return true;
+        case OP_SUB:
+            *result = a - b;
+            return true;
+        case OP_MUL:
+            *result = a * b;
+            return true;
+        case OP_DIV:
+            if (b == 0.0) return false;  // деление на ноль — не упрощаем
+            *result = a / b;
+            return true;
+        case OP_POW:
+            *result = pow(a, b);
+            return true;
+        default:
+            return false;
+    }
+}
+
+static bool eval_unary_operation(OpType op, double a, double* result) {
+    switch (op) {
+        case OP_ADD:
+            *result = a;
+            return true;
+        case OP_SUB:
+            *result = a;
+            return true;
+        case OP_SIN:
+            *result = sinl(a);
+            return true;
+        case OP_COS:
+            *result = cosl(a);
+            return true;
+        case OP_LN:
+            *result = log(a);
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Заменяет узел *node_ptr на его дочерний узел child, уничтожая сам *node_ptr, но не его детей
+static tree_err_t replace_with_child(Node** node_ptr, Node* child, Tree* t) {
+    if (!t) return TREE_NULL_PTR;
+    if (!child) return TREE_OK;
+
+    Node* n = *node_ptr;
+    node_replacement(n, child, t);
+    child->head = n->head;
+    n->left     = NULL;
+    n->right    = NULL;
+    tree_node_destroy(n);
+    *node_ptr = child;
+    return TREE_OK;
+}
+
+// Заменяет узел *node_ptr вместе со всеми его детьми на новый числовой узел со значением val
+static tree_err_t replace_with_num(Node** node_ptr, double val, Tree* t) {
+    Node* n        = *node_ptr;
+    Node* new_node = calloc(1, sizeof(Node));
+    if (!new_node) return TREE_NO_MEM;
+
+    new_node->type          = NUM_TYPE;
+    new_node->data.num_data = val;
+    new_node->key           = n->key;
+    new_node->head          = n->head;
+
+    node_replacement(n, new_node, t);
+    tree_node_destroy(n);  // тут дети не обнуляются, они корректно удаляются вместе с n
+    *node_ptr = new_node;
+    return TREE_OK;
 }
 
 /* ----- Рекурсивное упрощение поддерева ----- */
@@ -52,241 +151,150 @@ static void count_nodes(Node* n, size_t* count) {
 // Может заменить узел на другой (например, +(x,0) → x).
 static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
     if (!node_ptr || !*node_ptr) return TREE_OK;
-
     Node* n = *node_ptr;
 
+    tree_err_t err = TREE_OK;
     // сначала упрощаем детей
-    if (n->left) {
-        tree_err_t err = simplify_node(&n->left, t);
-        if (err) return err;
+    if (n->left && (err = simplify_node(&n->left, t))) {
+        return err;
     }
-    if (n->right) {
-        tree_err_t err = simplify_node(&n->right, t);
-        if (err) return err;
+    if (n->right && (err = simplify_node(&n->right, t))) {
+        return err;
     }
+
+    if (n->type != OP_TYPE) return TREE_OK;
 
     // Теперь приступаем к упрощению текущего узла
-    if (n->type == OP_TYPE) {
-        OpType op = n->data.op_data;
-        Node* u   = n->left;
-        Node* v   = n->right;
+    OpType op = n->data.op_data;
+    Node* u   = n->left;
+    Node* v   = n->right;
 
-        // Свертка констант - если оба ребенка числа, то вычисляем
-        if (is_num(u) && is_num(v)) {
-            double a      = u->data.num_data;
-            double b      = v->data.num_data;
-            double result = 0;
-            bool can_fold = true;
-
-            switch (op) {
-                case OP_ADD:
-                    result = a + b;
-                    break;
-                case OP_SUB:
-                    result = a - b;
-                    break;
-                case OP_MUL:
-                    result = a * b;
-                    break;
-                case OP_DIV:
-                    if (b == 0) return TREE_OK;  // деление на ноль — не упрощаем
-                    result = a / b;
-                    break;
-                case OP_POW:
-                    result = pow(a, b);
-                    break;
-                default:
-                    can_fold = false;
-            }
-
-            if (can_fold) {
-                Node* new_node = calloc(1, sizeof(Node));
-                if (!new_node) return TREE_NO_MEM;
-
-                new_node->type          = NUM_TYPE;
-                new_node->data.num_data = result;
-                new_node->key           = n->key;
-                new_node->head          = n->head;
-
-                // Заменяем узел
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = new_node;
-                    else if (n->head->right == n)
-                        n->head->right = new_node;
-                } else {
-                    t->root = new_node;  // был корень
-                }
-
-                tree_node_destroy(n);
-                *node_ptr = new_node;
-                return TREE_OK;
-            }
-        }
-
-        // Нейтральные элементы
-        if (op == OP_ADD) {
-            if (is_zero(u)) {
-                // 0 + v -> v (заменяем весь узел n на v)
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = v;
-                    else if (n->head->right == n)
-                        n->head->right = v;
-                } else {
-                    t->root = v;
-                }
-                v->head  = n->head;
-                n->left  = NULL;  // отцепляем детей, чтобы tree_node_destroy не уничтожил v
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = v;
-                return TREE_OK;  // v уже был упрощён, повторный вызов не нужен
-            }
-            if (is_zero(v)) {
-                // u + 0 → u
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = u;
-                    else if (n->head->right == n)
-                        n->head->right = u;
-                } else {
-                    t->root = u;
-                }
-                u->head  = n->head;
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = u;
-                return TREE_OK;
-            }
-        }
-
-        if (op == OP_MUL) {
-            if (is_zero(u) || is_zero(v)) {
-                // 0 * v = 0, u * 0 = 0
-                Node* zero = calloc(1, sizeof(Node));
-                if (!zero) return TREE_NO_MEM;
-                zero->type          = NUM_TYPE;
-                zero->data.num_data = 0.0;
-                zero->key           = n->key;
-                zero->head          = n->head;
-
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = zero;
-                    else if (n->head->right == n)
-                        n->head->right = zero;
-                } else {
-                    t->root = zero;
-                }
-
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = zero;
-                return TREE_OK;
-            }
-            if (is_one(u)) {
-                // 1 * v -> v
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = v;
-                    else if (n->head->right == n)
-                        n->head->right = v;
-                } else {
-                    t->root = v;
-                }
-                v->head  = n->head;
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = v;
-                return TREE_OK;
-            }
-            if (is_one(v)) {
-                // u * 1 → u
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = u;
-                    else if (n->head->right == n)
-                        n->head->right = u;
-                } else {
-                    t->root = u;
-                }
-                u->head  = n->head;
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = u;
-                return TREE_OK;
-            }
-        }
-
-        if (op == OP_SUB) {
-            if (is_zero(v)) {
-                // u - 0 → u
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = u;
-                    else if (n->head->right == n)
-                        n->head->right = u;
-                } else {
-                    t->root = u;
-                }
-                u->head  = n->head;
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = u;
-                return TREE_OK;
-            }
-            if (nodes_equal(u, v)) {
-                // u - u → 0
-                Node* zero = calloc(1, sizeof(Node));
-                if (!zero) return TREE_NO_MEM;
-                zero->type          = NUM_TYPE;
-                zero->data.num_data = 0.0;
-                zero->key           = n->key;
-                zero->head          = n->head;
-
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = zero;
-                    else if (n->head->right == n)
-                        n->head->right = zero;
-                } else {
-                    t->root = zero;
-                }
-
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = zero;
-                return TREE_OK;
-            }
-        }
-
-        if (op == OP_DIV) {
-            if (is_one(v)) {
-                // u / 1 → u
-                if (n->head) {
-                    if (n->head->left == n)
-                        n->head->left = u;
-                    else if (n->head->right == n)
-                        n->head->right = u;
-                } else {
-                    t->root = u;
-                }
-                u->head  = n->head;
-                n->left  = NULL;
-                n->right = NULL;
-                tree_node_destroy(n);
-                *node_ptr = u;
-                return TREE_OK;
-            }
-        }
+    // Свертка констант - если оба ребенка числа, то вычисляем, если унарная операция с числом - вычисляем
+    double res = 0;
+    if (is_num(u) && is_num(v) && eval_binary_op(op, u->data.num_data, v->data.num_data, &res)) {
+        return replace_with_num(node_ptr, res, t);
     }
+    if (is_null(u) && is_num(v) && eval_unary_operation(op, v->data.num_data, &res)) {
+        return replace_with_num(node_ptr, res, t);
+    }
+
+    switch (op) {
+        case OP_ADD:
+            // NULL + 0 -> 0
+            if (is_null(u) && is_zero(v)) return replace_with_child(node_ptr, v, t);
+            // 0 + v -> v (заменяем весь узел n на v)
+            if (is_zero(u)) return replace_with_child(node_ptr, v, t);
+            // u + 0 → u
+            if (is_zero(v)) return replace_with_child(node_ptr, u, t);
+            // u + u -> 2 * u
+            if (nodes_equal(u, v)) {
+                err = replace_with_num(&u, 2.0, t);
+                if (err) return err;
+                n->data.op_data = OP_MUL;
+            }
+            // coeff1 * base + coeff2 * base -> (coeff1 + coeff2) * base
+            if ((is_num(u->left) || is_num(u->right)) && (is_num(v->left) || is_num(v->right))) {
+                double coeff1, coeff2;
+                Node* base1;
+                Node* base2;
+                if (is_num(u->left)) {
+                    coeff1 = u->left->data.num_data;
+                    base1  = u->right;
+                } else {
+                    coeff1 = u->right->data.num_data;
+                    base1  = u->left;
+                }
+
+                if (is_num(v->left)) {
+                    coeff2 = v->left->data.num_data;
+                    base2  = v->right;
+                } else {
+                    coeff2 = v->right->data.num_data;
+                    base2  = v->left;
+                }
+
+                if (nodes_equal(base1, base2)) {
+                    double coeff = coeff1 + coeff2;
+                    err          = replace_with_num(&u, coeff, t);
+                    if (err) return err;
+                    (*node_ptr)->data.op_data = OP_MUL;
+                    return replace_with_child(node_ptr, v->right, t);
+                }
+            }
+            break;
+
+        case OP_MUL:
+            // 0 * v = 0, u * 0 = 0
+            if (is_zero(u) || is_zero(v)) return replace_with_num(node_ptr, 0.0, t);
+            // 1 * v -> v
+            if (is_one(u)) return replace_with_child(node_ptr, v, t);
+            // u * 1 → u
+            if (is_one(v)) return replace_with_child(node_ptr, u, t);
+            break;
+            // 
+
+        case OP_SUB:
+            // NULL - 0 -> 0
+            if (is_null(u) && is_zero(v)) return replace_with_child(node_ptr, v, t);
+            // u - 0 → u
+            if (is_zero(v)) return replace_with_child(node_ptr, u, t);
+            // u - u → 0
+            if (nodes_equal(u, v)) return replace_with_num(node_ptr, 0.0, t);
+            // u - u -> 0
+            if (nodes_equal(u, v)) {
+                return replace_with_num(node_ptr, 0.0, t);
+            }
+            // coeff1 * base - coeff2 * base -> (coeff1 - coeff2) * base
+            if ((is_num(u->left) || is_num(u->right)) && (is_num(v->left) || is_num(v->right))) {
+                double coeff1, coeff2;
+                Node* base1;
+                Node* base2;
+                if (is_num(u->left)) {
+                    coeff1 = u->left->data.num_data;
+                    base1  = u->right;
+                } else {
+                    coeff1 = u->right->data.num_data;
+                    base1  = u->left;
+                }
+
+                if (is_num(v->left)) {
+                    coeff2 = v->left->data.num_data;
+                    base2  = v->right;
+                } else {
+                    coeff2 = v->right->data.num_data;
+                    base2  = v->left;
+                }
+
+                if (nodes_equal(base1, base2)) {
+                    double coeff = coeff1 - coeff2;
+                    err          = replace_with_num(&u, coeff, t);
+                    if (err) return err;
+                    (*node_ptr)->data.op_data = OP_MUL;
+                    return replace_with_child(node_ptr, v->right, t);
+                }
+            }
+            break;
+
+        case OP_DIV:
+            // u / 1 → u
+            if (is_one(v)) return replace_with_child(node_ptr, u, t);
+            break;
+
+        case OP_POW:
+            // u^1 -> u
+            if (is_one(v)) return replace_with_child(node_ptr, u, t);
+            // u^0 -> 1
+            if (is_zero(v)) return replace_with_num(node_ptr, 1.0, t);
+            // 1^v -> 1
+            // 0^v -> 1
+            if (is_one(u) || is_zero(v)) return replace_with_num(node_ptr, 1.0, t);
+            break;
+
+        default:
+            break;
+    }
+
+    //tree_dump_graph_at("LAST TREE IN SIMPLIFY NODE", t, __FILE__, __LINE__, "simplify_node");
 
     return TREE_OK;
 }
@@ -295,11 +303,12 @@ tree_err_t tree_simplify(Tree* t) {
     if (!t || !t->root) return TREE_OK;
 
     tree_err_t err = simplify_node(&t->root, t);
-    if (err) return err;
+    if (err != TREE_OK) return err;
 
     // Пересчитываем size после упрощения
     t->size = 0;
-    count_nodes(t->root, &t->size);
+    err     = count_nodes(t->root, &t->size);
+    if (err) return err;
 
     tree_renumber(t);
 

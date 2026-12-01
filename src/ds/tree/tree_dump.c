@@ -30,15 +30,14 @@ void tree_dump_hook(const char* name, void* ctx) {
     tree_dump_graph(name, (const Tree*)ctx);
 }
 
-
 /* ---------------------------------------- дамп дерева в html с записью позиции где произошел вызов -------------------------------------*/
 tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
                               const char* call_file, int call_line, const char* call_func) {
     if (tree == NULL || base_name == NULL) return TREE_NULL_PTR;
 
-    char dot[256], png[256];
+    char dot[256], svg[256];
     snprintf(dot, sizeof(dot), "./logs/dot/%s_ortho.dot", base_name);
-    snprintf(png, sizeof(png), "./logs/img/%s_ortho.png", base_name);
+    snprintf(svg, sizeof(svg), "./logs/svg/%s_ortho.svg", base_name);
     tree_err_t err;
 
     static int dump_id = 0;
@@ -81,7 +80,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
     }  // печать места падения
 
     fprintf(log_file, "  <div class=\"meta\"><strong>DUMP #%d</strong> | Mode: <span class=\"meta-func\">%s</span> | File: <span class=\"meta-file\">%s</span></div>\n",
-            dump_id, mode_str, png);
+            dump_id, mode_str, svg);
     fprintf(log_file, "  <table class=\"stats-table\">\n");
     if (tree->root != NULL) {
         fprintf(log_file,
@@ -117,7 +116,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
             splines, nodesep, ranksep);
     fprintf(out, "  node  [shape=rectangle, style=\"rounded,filled\", fontcolor=\"" GV_TEXT
                  "\","
-                 " fontsize=22, width=6.2, height=2.5, fixedsize=true, penwidth=3];\n");
+                 " fontsize=30, width=6.2, height=2.5, penwidth=3];\n");
     fprintf(out, "  edge  [penwidth=2, arrowsize=1.0];\n");
 
     //==================================================================================
@@ -142,7 +141,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
 
     // ================================ запуск dot ===================================
     char cmd[1024] = {0};
-    snprintf(cmd, sizeof(cmd), "dot -Tpng \"%s\" -o \"%s\"", dot, png);
+    snprintf(cmd, sizeof(cmd), "dot -Tsvg \"%s\" -o \"%s\"", dot, svg);
     if (system(cmd) != 0) {
         fprintf(log_file, "  <div style=\"color: #e06c75; font-weight: bold;\">[ERROR] Graphviz generation failed!</div>\n");
         fprintf(log_file, "</div>\n");  // Закрываем dump-card
@@ -151,7 +150,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
     }
 
     fprintf(log_file, "  <div class=\"graph-container\">\n");
-    fprintf(log_file, "    <img src=\"%s\" alt=\"List State\">\n", png);
+    fprintf(log_file, "    <img src=\"%s\" alt=\"List State\">\n", svg);
     fprintf(log_file, "  </div>\n");
     fprintf(log_file, "</div>\n");  // Закрываем dump-card
 
@@ -230,8 +229,15 @@ void tree_log_init() {
             "        overflow-x: auto;\n"
             "    }\n"
             "    img {\n"
-            "        max-height: 1000px;\n"
+            "        max-width: 100%%;\n"
+            "        max-height: 85vh;\n"
+            "        height: auto;\n"
             "        display: block;\n"
+            "    }\n"
+            "    img.zoomed {\n"
+            "        max-width: none;\n"
+            "        max-height: none;\n"
+            "        cursor: zoom-out;\n"
             "    }\n"
             "       /* темный скроллбар */\n"
             "       ::-webkit-scrollbar {\n"
@@ -258,6 +264,11 @@ void tree_log_init() {
             "        border-radius: 4px;\n"
             "   }\n"
             "</style>\n"
+            "<script>\n"
+            "document.addEventListener('click', function(e) {\n"
+            "    if (e.target.tagName === 'IMG') e.target.classList.toggle('zoomed');\n"
+            "});\n"
+            "</script>\n"
             "</head>\n<body>\n<h1>Tree Execution History</h1>\n");
     fclose(log);
 }
