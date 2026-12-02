@@ -6,6 +6,94 @@
 #include "tree_defs.h"
 #include "tree_ops.h"
 
+int get_priority(const Node* n) {
+    return op_info[n->data.op_data].priority;
+}
+
+/* ---------- дамп узла в обычный .txt файл --------- */
+static void infix_dump_node(FILE* o, const Node* n, int* min_prior, size_t* budget, VarTable* table) {
+    if (!n) {
+        fputs("nil", o);
+        return;
+    }
+
+    if (*budget == 0) { /* цикл или битый size */
+        fputs("...", o);
+        return;
+    }
+
+    if (*min_prior < 0) {
+        fprintf(o, "\nERROR OF TREE PRINT: WRONG MIN PRIORITY FOR NODE: %i - priority, %i - node\n", *min_prior, n->key);
+        return;
+    }
+    (*budget)--;
+
+    /* листья - переменные и константы*/
+    if (n->type == NUM_TYPE || n->type == VAR_TYPE) {
+        print_data(o, n, table);
+        return;
+    }
+
+    /* унарные функции с приоритетом 4 */
+    if (n->type == OP_TYPE && op_info[n->data.op_data].priority == 4) {
+        print_data(o, n, table);
+        fputc('(', o);
+        if (n->right) {
+            *min_prior = 0;
+            infix_dump_node(o, n->right, min_prior, budget, table);
+        } else
+            fprintf(o, "nil");
+        fputc(')', o);
+        return;
+    }
+
+    int node_priority = get_priority(n);
+
+    /* бинарные операции */
+    bool need_brackets = (node_priority < *min_prior);
+    if (need_brackets) fputc('(', o);
+
+    if ((n->data.op_data == OP_SUB || n->data.op_data == OP_ADD) && n->left == NULL) {
+        print_data(o, n, table);
+        *min_prior = node_priority + 1;
+        infix_dump_node(o, n->right, min_prior, budget, table);
+    } else {
+        int left_prior = (n->data.op_data == OP_POW) ? node_priority + 1 : node_priority;
+        infix_dump_node(o, n->left, &left_prior, budget, table);
+
+        print_data(o, n, table);
+
+        int right_prior = (n->data.op_data == OP_SUB || n->data.op_data == OP_POW || n->data.op_data == OP_DIV) ? node_priority + 1 : node_priority;
+        infix_dump_node(o, n->right, &right_prior, budget, table);
+
+        if (need_brackets) fputc(')', o);
+    }
+}
+
+/* -------------------- дамп дерева в .txt ----------------- */
+void infix_tree_dump(const char* name, const Tree* t) {
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+    ASSERT_MSG(t != NULL, tree_strerror(TREE_NULL_PTR));
+
+    FILE* o;
+    if (strcmp(name, "stderr") == 0) {
+        o = stderr;
+    } else if (strcmp(name, "stdout") == 0) {
+        o = stdout;
+    } else {
+        o = fopen(name, "w");
+        ASSERT_MSG(o != NULL, tree_strerror(NULL_PTR));
+    }
+
+    size_t budget = t->size;
+    //fprintf(o, "tree(size = %zu): ", t->size);
+    int min_prior = 0;
+    infix_dump_node(o, t->root, &min_prior, &budget, t->var_table);
+    fputc('\n', o);
+
+    if (o != stderr && o != stdout) fclose(o);
+}
+
 /* ----------------------- заменяет спец. символы html на безопасные текстовые коды - html-сущности ------------------------*/
 static void html_escape(FILE* o, const char* s) {
     for (; *s; s++) {

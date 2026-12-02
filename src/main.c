@@ -12,6 +12,9 @@ int main() {
     printf("diff_read returned: %d\n", (int)err);
     ASSERT_MSG(err == TREE_OK, tree_strerror(err));
 
+    infix_tree_dump("stdout", &t);
+    fprintf(stdout, "\n");
+
     tree_dump_graph_at("ORIGINAL", &t, __FILE__, __LINE__, "main");
 
     err = tree_simplify(&t);
