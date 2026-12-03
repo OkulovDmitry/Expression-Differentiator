@@ -15,11 +15,17 @@ int main() {
     infix_tree_dump("stdout", &t);
     fprintf(stdout, "\n");
 
+    latex_dump_init("konspekt_kafedry_vyshmata.tex");
+    latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Выражение которое нужно упростить: ");
+
     tree_dump_graph_at("ORIGINAL", &t, __FILE__, __LINE__, "main");
 
     err = tree_simplify(&t);
     printf("tree_simplify after diff read: %d\n", (int)err);
     ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+
+    latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Упрощенное выражение - введенное пользователем: ");
+    latex_dump_close("konspekt_kafedry_vyshmata.tex");
 
     tree_dump_graph_at("ORIGINAL AFTER SIMPLIFY", &t, __FILE__, __LINE__, "main");
 

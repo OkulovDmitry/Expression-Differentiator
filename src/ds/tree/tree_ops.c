@@ -68,3 +68,14 @@ void print_data(FILE* o, const Node* n, const VarTable* table) {
             break;
     }
 }
+
+/* ---- для вывода значения узла в формате TeX ---- */
+void print_tex_data(FILE* o, const Node* n, const VarTable* table) {
+    if (n->type == NUM_TYPE) {
+        fprintf(o, "%g", n->data.num_data);
+    } else if (n->type == VAR_TYPE) {
+        fprintf(o, "%s", table->vars[n->data.var_data].name);
+    } else if (n->type == OP_TYPE) {
+        fputs(op_info[n->data.op_data].operation_tex, o);
+    }
+}

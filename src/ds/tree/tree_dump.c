@@ -30,7 +30,13 @@ static void infix_dump_node(FILE* o, const Node* n, int* min_prior, size_t* budg
 
     /* листья - переменные и константы*/
     if (n->type == NUM_TYPE || n->type == VAR_TYPE) {
-        print_data(o, n, table);
+        if (n->type == NUM_TYPE && n->data.num_data < 0 && min_prior > 0) {
+            fputc('(', o);
+            print_data(o, n, table);
+            fputc(')', o);
+        } else {
+            print_data(o, n, table);
+        }
         return;
     }
 
@@ -92,6 +98,145 @@ void infix_tree_dump(const char* name, const Tree* t) {
     fputc('\n', o);
 
     if (o != stderr && o != stdout) fclose(o);
+}
+
+/* ---------- дамп узла в формате LaTeX --------- */
+static void latex_dump_node(FILE* o, const Node* n, int min_prior, size_t* budget, const VarTable* table) {
+    if (!n) {
+        fputs("\\text{nil}", o);
+        return;
+    }
+
+    if (*budget == 0) { /* цикл или битый size */
+        fputs("\\dots", o);
+        return;
+    }
+
+    if (min_prior < 0) {
+        fprintf(o, "\n%% ERROR OF TREE PRINT: WRONG MIN PRIORITY FOR NODE: %i - priority, %i - node\n", min_prior, n->key);
+        return;
+    }
+    (*budget)--;
+
+    /* листья - переменные и константы */
+    if (n->type == NUM_TYPE || n->type == VAR_TYPE) {
+        if (n->type == NUM_TYPE && n->data.num_data < 0 && min_prior > 0) {
+            fputc('(', o);
+            print_tex_data(o, n, table);
+            fputc(')', o);
+        } else {
+            print_tex_data(o, n, table);
+        }
+        return;
+    }
+
+    /* унарные функции с приоритетом 4 */
+    if (n->type == OP_TYPE && op_info[n->data.op_data].priority == 4) {
+        print_tex_data(o, n, table);
+        fputs("\\left(", o);
+        if (n->right) {
+            latex_dump_node(o, n->right, 0, budget, table);
+        } else {
+            fputs("\\text{nil}", o);
+        }
+        fputs("\\right)", o);
+        return;
+    }
+
+    /* деление как \frac{...}{...} */
+    if (n->type == OP_TYPE && n->data.op_data == OP_DIV) {
+        fputs("\\frac{", o);
+        latex_dump_node(o, n->left, 0, budget, table);
+        fputs("}{", o);
+        latex_dump_node(o, n->right, 0, budget, table);
+        fputc('}', o);
+        return;
+    }
+
+    int node_priority  = get_priority(n);
+    bool need_brackets = (node_priority < min_prior);
+
+    if (need_brackets) fputs("\\left(", o);
+
+    if ((n->data.op_data == OP_SUB || n->data.op_data == OP_ADD) && n->left == NULL) {
+        /* унарный плюс или минус */
+        print_tex_data(o, n, table);
+        latex_dump_node(o, n->right, node_priority + 1, budget, table);
+    } else if (n->data.op_data == OP_POW) {
+        /* возведение в степень основание^{показатель} */
+        latex_dump_node(o, n->left, node_priority + 1, budget, table);
+        print_tex_data(o, n, table);  // ожидается "^"
+        fputc('{', o);
+        latex_dump_node(o, n->right, 0, budget, table);
+        fputc('}', o);
+    } else {
+        /* остальные бинарные операции (+, -, *) */
+        int left_prior = node_priority;
+        latex_dump_node(o, n->left, left_prior, budget, table);
+
+        fputc(' ', o);
+        print_tex_data(o, n, table);
+        fputc(' ', o);
+
+        int right_prior = (n->data.op_data == OP_SUB) ? node_priority + 1 : node_priority;
+        latex_dump_node(o, n->right, right_prior, budget, table);
+    }
+
+    if (need_brackets) fputs("\\right)", o);
+}
+
+/* -------------------- дамп дерева в .tex ----------------- */
+void latex_tree_dump(const char* name, const Tree* t, const char* comment) {
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+    ASSERT_MSG(t != NULL, tree_strerror(TREE_NULL_PTR));
+
+    FILE* o;
+    if (strcmp(name, "stderr") == 0) {
+        o = stderr;
+    } else if (strcmp(name, "stdout") == 0) {
+        o = stdout;
+    } else {
+        o = fopen(name, "a");
+        ASSERT_MSG(o != NULL, tree_strerror(NULL_PTR));
+    }
+
+    if (comment != NULL) {
+        fprintf(o, "%s\n", comment);
+    }
+
+    size_t budget = t->size;
+    fputs("\\[\n", o);
+    latex_dump_node(o, t->root, 0, &budget, t->var_table);
+    fputs("\n\\]\n\n", o);
+
+    if (o != stderr && o != stdout) fclose(o);
+}
+
+void latex_dump_init(const char* name) {
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+
+    FILE* o = fopen(name, "w"); // "w" только здесь — очищаем старый отчёт
+    ASSERT_MSG(o != NULL, tree_strerror(NULL_PTR));
+
+    fputs("\\documentclass[a4paper,12pt]{article}\n"
+          "\\usepackage[utf8]{inputenc}\n"
+          "\\usepackage[T2A]{fontenc}\n"
+          "\\usepackage[russian]{babel}\n"
+          "\\usepackage{amsmath, amssymb}\n"
+          "\\usepackage[margin=2cm]{geometry}\n\n"
+          "\\begin{document}\n", o);
+
+    fclose(o);
+}
+
+void latex_dump_close(const char* name) {
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+
+    FILE* o = fopen(name, "a");
+    ASSERT_MSG(o != NULL, tree_strerror(NULL_PTR));
+
+    fputs("\\end{document}\n", o);
+    fclose(o);
 }
 
 /* ----------------------- заменяет спец. символы html на безопасные текстовые коды - html-сущности ------------------------*/
