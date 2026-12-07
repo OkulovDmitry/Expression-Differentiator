@@ -126,7 +126,7 @@ tree_err_t node_dump_graph(const Tree* t, const Node* n, int* qur_num, FILE* out
     (*qur_num)++;
     node_dump_graph(t, n->left, qur_num, out);
     for (int i = 0; i < 3; i++) {
-        fprintf(out, "  cell%d [style=\"invis\", width=1, fixedsize=true];\n", *qur_num);  // средний невидимка
+        fprintf(out, "  cell%d [style=\"invis\", width=1];\n", *qur_num);  // средний невидимка
         (*qur_num)++;
     }
     node_dump_graph(t, n->right, qur_num, out);

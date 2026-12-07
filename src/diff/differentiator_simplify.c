@@ -26,6 +26,10 @@ static bool is_one(const Node* n) {
     return is_num(n) && n->data.num_data == 1.0;
 }
 
+static bool is_mul(const Node* n) {
+    return n->data.op_data == OP_MUL;
+}
+
 // сравнение двух поддеревьев на структурное равенство
 static bool nodes_equal(const Node* a, const Node* b) {
     if (!a && !b) return true;
@@ -188,12 +192,13 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
             if (is_zero(v)) return replace_with_child(node_ptr, u, t);
             // u + u -> 2 * u
             if (nodes_equal(u, v)) {
-                err = replace_with_num(&u, 2.0, t);
+                err = replace_with_num(&((*node_ptr)->left), 2.0, t);
                 if (err) return err;
                 n->data.op_data = OP_MUL;
+                return TREE_OK;
             }
             // coeff1 * base + coeff2 * base -> (coeff1 + coeff2) * base
-            if ((is_num(u->left) || is_num(u->right)) && (is_num(v->left) || is_num(v->right))) {
+            if (is_mul(u) && is_mul(v) && (is_num(u->left) || is_num(u->right)) && (is_num(v->left) || is_num(v->right))) {
                 double coeff1, coeff2;
                 Node* base1;
                 Node* base2;
@@ -214,11 +219,14 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
                 }
 
                 if (nodes_equal(base1, base2)) {
-                    double coeff = coeff1 + coeff2;
-                    err          = replace_with_num(&u, coeff, t);
-                    if (err) return err;
+                    double coeff              = coeff1 + coeff2;
                     (*node_ptr)->data.op_data = OP_MUL;
-                    return replace_with_child(node_ptr, v->right, t);
+                    err                       = replace_with_child(node_ptr, (*node_ptr)->right, t);
+                    if (err) return err;
+                    err = replace_with_num(&((*node_ptr)->left), coeff, t);
+                    if (err) return err;
+                    tree_node_destroy(base2);
+                    return err;
                 }
             }
             break;
@@ -230,8 +238,31 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
             if (is_one(u)) return replace_with_child(node_ptr, v, t);
             // u * 1 → u
             if (is_one(v)) return replace_with_child(node_ptr, u, t);
+            // coeff1 * (coeff2 * base) -> (coeff1 * coeff2) * base
+            if ((is_num(u) || is_num(v)) && (is_mul(u) || is_mul(v))) {
+                Node* coeff1;
+                Node* coeff2;
+                Node* mul2;
+                if (is_num(u)) {
+                    coeff1 = u;
+                    mul2   = v;
+                    coeff2 = (is_num(v->left)) ? v->left : (is_num(v->right)) ? v->right
+                                                                              : NULL;
+                } else {
+                    coeff1 = v;
+                    coeff2 = (is_num(u->left)) ? u->left : (is_num(u->right)) ? u->right
+                                                                              : NULL;
+                    mul2   = u;
+                }
+                if (coeff2 != NULL && mul2 != NULL) {
+                    err = replace_with_child(node_ptr, mul2, t);
+                    if (err) return err;
+                    coeff2->data.num_data *= coeff1->data.num_data;
+                    tree_node_destroy(coeff1);
+                    return TREE_OK;
+                }
+            }
             break;
-            // 
 
         case OP_SUB:
             // NULL - 0 -> 0
@@ -245,7 +276,7 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
                 return replace_with_num(node_ptr, 0.0, t);
             }
             // coeff1 * base - coeff2 * base -> (coeff1 - coeff2) * base
-            if ((is_num(u->left) || is_num(u->right)) && (is_num(v->left) || is_num(v->right))) {
+            if (is_mul(u) && is_mul(v) && (is_num(u->left) || is_num(u->right)) && (is_num(v->left) || is_num(v->right))) {
                 double coeff1, coeff2;
                 Node* base1;
                 Node* base2;
@@ -276,8 +307,10 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
             break;
 
         case OP_DIV:
-            // u / 1 → u
+            // u / 1 -> u
             if (is_one(v)) return replace_with_child(node_ptr, u, t);
+            // 0 / v -> 0
+            if (is_zero(u) && !(is_zero(v))) return replace_with_num(node_ptr, 0.0, t);
             break;
 
         case OP_POW:
@@ -286,8 +319,9 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t) {
             // u^0 -> 1
             if (is_zero(v)) return replace_with_num(node_ptr, 1.0, t);
             // 1^v -> 1
-            // 0^v -> 1
-            if (is_one(u) || is_zero(v)) return replace_with_num(node_ptr, 1.0, t);
+            if (is_one(u)) return replace_with_num(node_ptr, 1.0, t);
+            // 0^v -> 0
+            if (is_one(u) || is_zero(v)) return replace_with_num(node_ptr, 0.0, t);
             break;
 
         default:
