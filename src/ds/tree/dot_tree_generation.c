@@ -82,7 +82,7 @@ tree_err_t node_dump_graph(const Tree* t, const Node* n, int* qur_num, FILE* out
     {
         fprintf(out, "  cell%d [shape=\"%s\" , fillcolor=\"" GV_HDR_FILL "\", color=\"" GV_HDR_BORDER
                      "\","
-                     " label=\"ROOT\\nkey: %d", 
+                     " label=\"ROOT\\nkey: %d",
                 *qur_num, shape, n->key);
         fprintf(out, "\\ndata: ");
         print_data(out, n, t->var_table);
@@ -107,6 +107,15 @@ tree_err_t node_dump_graph(const Tree* t, const Node* n, int* qur_num, FILE* out
         print_data(out, n, t->var_table);
     }
 
+    if (n->type >= NUM_TYPE) {
+        if (n->type == NUM_TYPE)
+            fprintf(out, "\\ntype: num");
+        else if (n->type == VAR_TYPE)
+            fprintf(out, "\\ntype: var");
+        else
+            fprintf(out, "\\ntype: op");
+        fprintf(out, "(%i)", n->type);
+    }
     if (n->head != NULL)
         fprintf(out, "\\nhead: %d", n->head->key);
     else

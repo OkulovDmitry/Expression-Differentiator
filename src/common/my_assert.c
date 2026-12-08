@@ -33,7 +33,7 @@ _Noreturn void assert_fail(const char* file, int line,
     g_func  = func;
     g_expr  = expr;
 
-    char* outs[3] = {"stderr", "errors.log", "log.html"};
+    char* outs[3] = {"stderr", "logs/txt/errors.log", "logs/html/log.html"};
 
     for (int i = 0; i < 2; i++) {
         FILE* o;
@@ -56,6 +56,7 @@ _Noreturn void assert_fail(const char* file, int line,
         }
         if (g_hook) {
             fputs(" --------------------------------- dump ---------------------------------\n", o);
+            fputs("Note: If there is no tree dump, it is not in text format.\n", o);
             if (strcmp(outs[i], "stderr") != 0) fclose(o);
             g_hook(outs[i], g_ctx);
             if (strcmp(outs[i], "stderr") == 0)
@@ -76,7 +77,7 @@ _Noreturn void assert_fail(const char* file, int line,
     else
         o = fopen(outs[2], "a");
 
-    if (outs[2] != NULL) {
+    /*if (outs[2] != NULL) {
         fprintf(o, "<div class=\"error\"><b>ASSERT FAILED: %s</b><br>%s:%d: <code>",
                 expr, file, line);
 
@@ -99,9 +100,9 @@ _Noreturn void assert_fail(const char* file, int line,
 
         fprintf(o, "</code></div>\n");
         fclose(o);
-    }
+    }*/
 
-    system("start chrome \"%CD%\\log.html\"");
+    system("start chrome \"%CD%\\logs\\html\\log.html\"");
 
     abort();
 }

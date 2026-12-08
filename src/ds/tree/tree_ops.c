@@ -2,6 +2,8 @@
 
 #include "tree_defs.h"
 #include "my_assert.h"
+#include "tree_errors.h"
+#include "tree_core.h"
 
 const OpInfo op_info[NUMBER_OF_OPERATIONS] = {
     {.operation_ord = "+", .operation_tex = "+", .priority = 1, .min_children = 1, .max_children = 2},
@@ -78,4 +80,51 @@ void print_tex_data(FILE* o, const Node* n, const VarTable* table) {
     } else if (n->type == OP_TYPE) {
         fputs(op_info[n->data.op_data].operation_tex, o);
     }
+}
+
+tree_err_t tree_load_to_buffer(Tree* t, const char* file_name) {
+    if (!t || !file_name) return TREE_NULL_PTR;
+
+    FILE* in = fopen(file_name, "rb");
+    if (!in) return ERROR_NULL_FILE;
+
+    if (fseek(in, 0, SEEK_END) != 0) {
+        fclose(in);
+        return TREE_IO_ERROR;
+    }
+    long sz = ftell(in);
+    if (sz < 0) {
+        fclose(in);
+        return TREE_IO_ERROR;
+    }
+    rewind(in);
+    if (sz == 0) {
+        fclose(in);
+        return ERROR_NULL_FILE;
+    }
+    if ((size_t)sz + 1 > TREE_MAX_BUF_CAP) {
+        fclose(in);
+        return TREE_BUFFER_CORRYPTED;
+    }
+
+    tree_destroy(t);
+    tree_err_t err = TREE_INIT(t);
+    if (err != TREE_OK) {
+        fclose(in);
+        return err;
+    }
+
+    while ((size_t)sz + 1 > t->buf_cap) {
+        err = resize_up(t);
+        if (err != TREE_OK) {
+            fclose(in);
+            return err;
+        }
+    }  // создаем буфер под файл
+
+    size_t got = fread(t->buffer, 1, (size_t)sz, in);
+    fclose(in);  // принимаем буфер
+
+    t->buf_used = got;
+    memset(t->buffer + got, 0, t->buf_cap - got);  // обнуляем хвост буфера
 }

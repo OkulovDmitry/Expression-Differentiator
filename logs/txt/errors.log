@@ -1,0 +1,48 @@
+
+ASSERT FAILED: err == TREE_OK
+  at src/main.c:43 in main()
+ msg: wrong type of data in node
+
+ --------------------------------- dump ---------------------------------
+Note: If there is no tree dump, it is not in text format.
+ ------------------------------- end dump -------------------------------
+
+ASSERT FAILED: err == TREE_OK
+  at src/main.c:43 in main()
+ msg: wrong type of data in node
+
+ --------------------------------- dump ---------------------------------
+Note: If there is no tree dump, it is not in text format.
+ ------------------------------- end dump -------------------------------
+
+ASSERT FAILED: err == TREE_OK
+  at src/main.c:43 in main()
+ msg: operation code is not valid
+
+ --------------------------------- dump ---------------------------------
+Note: If there is no tree dump, it is not in text format.
+ ------------------------------- end dump -------------------------------
+
+ASSERT FAILED: err == TREE_OK
+  at src/main.c:43 in main()
+ msg: operation code is not valid
+
+ --------------------------------- dump ---------------------------------
+Note: If there is no tree dump, it is not in text format.
+ ------------------------------- end dump -------------------------------
+
+ASSERT FAILED: err == TREE_OK
+  at src/main.c:43 in main()
+ msg: operation code is not valid
+
+ --------------------------------- dump ---------------------------------
+Note: If there is no tree dump, it is not in text format.
+ ------------------------------- end dump -------------------------------
+
+ASSERT FAILED: err == TREE_OK
+  at src/main.c:43 in main()
+ msg: operation code is not valid
+
+ --------------------------------- dump ---------------------------------
+Note: If there is no tree dump, it is not in text format.
+ ------------------------------- end dump -------------------------------

@@ -23,18 +23,11 @@
 /* ========================================================================================================================= */
 /* ========================================================================================================================= */
 
-static void destroy_node(Node* n) {
-    if (!n) return;
-    destroy_node(n->left);
-    destroy_node(n->right);
-    free(n);
-}
-
 /* ---- Разрушение узла ---- */
 void tree_node_destroy(Node* n) {
     if (!n) return;
-    destroy_node(n->left);
-    destroy_node(n->right);
+    tree_node_destroy(n->left);
+    tree_node_destroy(n->right);
     free(n);
 }
 

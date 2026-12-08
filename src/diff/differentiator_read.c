@@ -57,7 +57,7 @@ static void skip_ws(Parser* p) {
 /* ----- var_name_ok - проверяет валидность имени переменной ----- */
 // имя начинается на _ или букву, далее буквы и цифры и _
 static bool var_name_ok(const char* name) {
-    ASSERT_MSG(name != NULL, strerror(NULL_PTR));
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
 
     if (!(isalpha((unsigned char)name[0])) && name[0] != '_') return false;
     for (const char* p = name; *p; p++)
@@ -71,7 +71,7 @@ static tree_err_t var_get_or_add(VarTable* table, const char* name, size_t* idx)
 
     for (size_t i = 0; i < table->size; i++) {
         if (strcmp(name, (table->vars[i]).name) == 0) {  // переменная уже существует в таблице переменных
-            *idx = i = i;
+            *idx = i;
             return TREE_OK;
         }
     }
@@ -90,7 +90,7 @@ static tree_err_t var_get_or_add(VarTable* table, const char* name, size_t* idx)
             fill_vartable_poison(table, table->size);
         }
 
-        snprintf(table->vars[table->size].name, (size_t)(MAX_VAR_LEN), name);
+        snprintf(table->vars[table->size].name, (size_t)(MAX_VAR_LEN),"%s", name);
         table->vars[table->size].value = VAR_POISON;
         *idx                           = table->size;
         table->size++;
@@ -279,50 +279,7 @@ static Node* parse_expr(Parser* p) {
 }
 
 tree_err_t diff_read(Tree* t, const char* name) {
-    if (!t || !name) return TREE_NULL_PTR;
-
-    FILE* in = fopen(name, "rb");
-    if (!in) return ERROR_NULL_FILE;
-
-    if (fseek(in, 0, SEEK_END) != 0) {
-        fclose(in);
-        return TREE_IO_ERROR;
-    }
-    long sz = ftell(in);
-    if (sz < 0) {
-        fclose(in);
-        return TREE_IO_ERROR;
-    }
-    rewind(in);
-    if (sz == 0) {
-        fclose(in);
-        return ERROR_NULL_FILE;
-    }
-    if ((size_t)sz + 1 > TREE_MAX_BUF_CAP) {
-        fclose(in);
-        return TREE_BUFFER_CORRYPTED;
-    }
-
-    tree_destroy(t);
-    tree_err_t err = TREE_INIT(t);
-    if (err != TREE_OK) {
-        fclose(in);
-        return err;
-    }
-
-    while ((size_t)sz + 1 > t->buf_cap) {
-        err = resize_up(t);
-        if (err != TREE_OK) {
-            fclose(in);
-            return err;
-        }
-    }  // создаем буфер под файл
-
-    size_t got = fread(t->buffer, 1, (size_t)sz, in);
-    fclose(in);  // принимаем буфер
-
-    t->buf_used = got;
-    memset(t->buffer + got, 0, t->buf_cap - got);  // обнуляем хвост буфера
+    tree_load_to_buffer(t, name);
 
     Parser p = {.pos = t->buffer, .tree = t, .err = TREE_OK};
     t->root  = parse_expr(&p);

@@ -30,7 +30,7 @@ int main() {
 
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Упрощенное выражение - введенное пользователем: ");
 
-    tree_dump_graph_at("ORIGINAL AFTER SIMPLIFY", &t, __FILE__, __LINE__, "main");
+    tree_dump_graph_at("ORIGINAL_AFTER_SIMPLIFY", &t, __FILE__, __LINE__, "main");
 
     Tree t_first_diff = {0};
     err               = TREE_INIT(&t_first_diff);
@@ -42,13 +42,17 @@ int main() {
     printf("tree_diff returned: %d\n", (int)err);
     ASSERT_MSG(err == TREE_OK, tree_strerror(err));
 
+    //system("start chrome http://localhost:8000/logs/html/log.html");
+
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Взяли производную, но не упростили:");
 
-    tree_dump_graph_at("AFTER DIFF", &t_first_diff, __FILE__, __LINE__, "main");
+    tree_dump_graph_at("AFTER_DIFF", &t_first_diff, __FILE__, __LINE__, "main");
 
-    err = tree_simplify(&t_first_diff);
-    printf("tree_simplify after diff returned: %d\n", (int)err);
-    ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+    for (int i = 0; i < 1; i++) {
+        err = tree_simplify(&t_first_diff);
+        printf("tree_simplify after diff returned: %d\n", (int)err);
+        ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+    }
 
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Упростили производную: ");
     latex_dump_close("konspekt_kafedry_vyshmata.tex");
@@ -58,5 +62,5 @@ int main() {
     tree_destroy(&t);
     tree_destroy(&t_first_diff);
 
-    system("start chrome http://localhost:8000/log.html");
+    system("start chrome http://localhost:8000/logs/html/log.html");
 }

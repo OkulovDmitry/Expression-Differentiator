@@ -1,1 +1,1 @@
--ln(-sin(cos(-ln(4 * x - 1) * 3) / 2) * -5) + sin(cos(ln(sin(2 * x))))
+-x^2 * cos(ln(3 * x))

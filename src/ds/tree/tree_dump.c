@@ -30,7 +30,7 @@ static void infix_dump_node(FILE* o, const Node* n, int* min_prior, size_t* budg
 
     /* листья - переменные и константы*/
     if (n->type == NUM_TYPE || n->type == VAR_TYPE) {
-        if (n->type == NUM_TYPE && n->data.num_data < 0 && min_prior > 0) {
+        if (n->type == NUM_TYPE && n->data.num_data < 0 && *min_prior > 0) {
             fputc('(', o);
             print_data(o, n, table);
             fputc(')', o);
@@ -269,17 +269,20 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
     if (tree == NULL || base_name == NULL) return TREE_NULL_PTR;
 
     char dot[256], svg[256];
-    snprintf(dot, sizeof(dot), "./logs/dot/%s_ortho.dot", base_name);
-    snprintf(svg, sizeof(svg), "./logs/svg/%s_ortho.svg", base_name);
+    char dot_comm[256], svg_comm[256];
+    snprintf(dot, sizeof(dot), "../dot/%s_ortho.dot", base_name);
+    snprintf(svg, sizeof(svg), "../svg/%s_ortho.svg", base_name);
+    snprintf(dot_comm, sizeof(dot_comm), "./logs/dot/%s_ortho.dot", base_name);
+    snprintf(svg_comm, sizeof(svg_comm), "./logs/svg/%s_ortho.svg", base_name);
     tree_err_t err;
 
     static int dump_id = 0;
     dump_id++;
 
-    FILE* out = fopen(dot, "w");
+    FILE* out = fopen(dot_comm, "w");
     if (out == NULL) return TREE_IO_ERROR;
 
-    FILE* log_file = fopen("log.html", "a");
+    FILE* log_file = fopen("logs/html/log.html", "a");
     if (log_file == NULL) {
         fclose(out);
         return TREE_IO_ERROR;
@@ -313,7 +316,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
     }  // печать места падения
 
     fprintf(log_file, "  <div class=\"meta\"><strong>DUMP #%d</strong> | Mode: <span class=\"meta-func\">%s</span> | File: <span class=\"meta-file\">%s</span></div>\n",
-            dump_id, mode_str, svg);
+            dump_id, mode_str, svg_comm);
     fprintf(log_file, "  <table class=\"stats-table\">\n");
     if (tree->root != NULL) {
         fprintf(log_file,
@@ -374,7 +377,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
 
     // ================================ запуск dot ===================================
     char cmd[1024] = {0};
-    snprintf(cmd, sizeof(cmd), "dot -Tsvg \"%s\" -o \"%s\"", dot, svg);
+    snprintf(cmd, sizeof(cmd), "dot -Tsvg \"%s\" -o \"%s\"", dot_comm, svg_comm);
     if (system(cmd) != 0) {
         fprintf(log_file, "  <div style=\"color: #e06c75; font-weight: bold;\">[ERROR] Graphviz generation failed!</div>\n");
         fprintf(log_file, "</div>\n");  // Закрываем dump-card
@@ -394,7 +397,7 @@ tree_err_t tree_dump_graph_at(const char* base_name, const Tree* tree,
 
 /* -------------------------- генерация заголовка html файла ------------------------------*/
 void tree_log_init() {
-    FILE* log = fopen("log.html", "w");
+    FILE* log = fopen("logs/html/log.html", "w");
     if (!log) return;
 
     /* 1 строка - говорит браузеру чт осейчас будет современный HTML5 и его нужно читать по актуальным правилам

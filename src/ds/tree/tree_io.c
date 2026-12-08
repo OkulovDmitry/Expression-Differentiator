@@ -16,7 +16,6 @@
 
 #include <stdio.h>
 
-#include "stack.h"
 #include "tree_defs.h"
 #include "tree_errors.h"
 #include "tree_core.h"
@@ -153,60 +152,13 @@ static tree_err_t infix_node_take(char** pos, char* word, Tree* t, Node** node, 
 }
 
 tree_err_t infix_read(Tree* t, const char* name) {
-    if (!t || !name) return TREE_NULL_PTR;
-
-    FILE* in = fopen(name, "r");
-    if (!in) return ERROR_NULL_FILE;
-
-    // Узнаём размер файла
-    if (fseek(in, 0, SEEK_END) != 0) {
-        fclose(in);
-        return TREE_IO_ERROR;
-    }
-    long sz = ftell(in);
-    if (sz < 0) {
-        fclose(in);
-        return TREE_IO_ERROR;
-    }
-    rewind(in);
-    if (sz == 0) {
-        fclose(in);
-        return ERROR_NULL_FILE;
-    }
-    if ((size_t)sz + 1 > TREE_MAX_BUF_CAP) {
-        fclose(in);
-        return TREE_BUFFER_CORRYPTED;
-    }
-
-    // Сбрасываем дерево до чтения
-    tree_destroy(t);
-    tree_err_t err = TREE_INIT(t);
-    if (err != TREE_OK) {
-        fclose(in);
-        return err;
-    }
-
-    // Выделяем буфер под файл
-    while ((size_t)sz + 1 > t->buf_cap) {
-        err = resize_up(t);
-        if (err != TREE_OK) {
-            fclose(in);
-            return err;
-        }
-    }
-
-    // Читаем файл в буфер
-    size_t got = fread(t->buffer, 1, (size_t)sz, in);
-    fclose(in);
-
-    t->buf_used = got;
-    memset(t->buffer + got, 0, t->buf_cap - got);  // зануляем хвост
+    tree_load_to_buffer(t, name);
 
     char* pos = &t->buffer[0];
     char word[MAX_NODE_LEN];
     size_t tree_size = 0;
 
-    err = infix_node_take(&pos, word, t, &(t->root), &tree_size);
+    tree_err_t err = infix_node_take(&pos, word, t, &(t->root), &tree_size);
     if (err != TREE_OK) {
         tree_node_destroy(t->root);
         t->root = NULL;

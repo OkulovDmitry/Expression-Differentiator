@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <meta charset="UTF-8">
+ <title>Tree Lifecycle Log</title>
+<style>
+   body {
+       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+       background-color: #13161A;
+       color: #C9D1D9;
+       padding: 30px;
+       margin: 0;
+   }
+   h1 {
+       color: #F0F6FC;
+       border-bottom: 2px solid #30363D;
+       padding-bottom: 10px;
+   }
+   .dump-card {
+       background-color: #1E232A;
+       border: 1px solid #30363D;
+       border-left: 5px solid #58A6FF;
+       border-radius: 6px;
+       padding: 20px;
+       margin-bottom: 25px;
+       box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+   }
+   .meta {
+       font-size: 0.95em;
+       color: #85c1e9;
+       margin-bottom: 10px;
+   }
+   .meta-func { color: #dcdcaa; font-weight: bold; }
+   .meta-file { color: #ce9178; }
+   .stats-table {
+       border-collapse: collapse;
+       margin: 10px;
+   }
+   .stats-table td {
+       padding: 4px 15px 4px 0;
+   }
+   .var-name { color: #9cdcfe; font-weight: bold; }
+   .var-val { color: #b5cea8; }
+    .graph-container {
+        background-color: #1B1F24;
+        border: 1px solid #30363D;
+        padding: 15px;
+        border-radius: 4px;
+        margin-top: 15px;
+        display: inline-block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    img {
+        max-width: 100%;
+        max-height: 85vh;
+        height: auto;
+        display: block;
+    }
+    img.zoomed {
+        max-width: none;
+        max-height: none;
+        cursor: zoom-out;
+    }
+       /* темный скроллбар */
+       ::-webkit-scrollbar {
+           width: 10px;
+           height: 10px;
+       }
+       ::-webkit-scrollbar-track {
+           background: #16191E;
+           border-radius: 4px;
+       }
+       ::-webkit-scrollbar-thumb {
+           background: #38414D;
+           border-radius: 4px;
+       }
+       ::-webkit-scrollbar-thumb:hover {
+           background: #555555;
+    }
+    .error {
+        background-color: #3a1d1d;
+        border-left: 5px solid #f85149;
+        color: #ffb4ae;
+        padding: 10px 15px;
+        margin: 15px 0;
+        border-radius: 4px;
+   }
+</style>
+<script>
+document.addEventListener('click', function(e) {
+    if (e.target.tagName === 'IMG') e.target.classList.toggle('zoomed');
+});
+</script>
+</head>
+<body>
+<h1>Tree Execution History</h1>
+<div class="dump-card">
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:21</span></div>
+  <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_buffer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:111</span></div>
+  <div class="meta"><strong>DUMP #1</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/ORIGINAL_ortho.svg</span></div>
+  <table class="stats-table">
+    <tr><td class="var-name">Size:</td><td class="var-val">10</td><td class="var-name">Key of root:</td><td class="var-val">4</td><td class="var-name">Data of root:</td><td class="var-val">*</td><td class="var-name">Key of left child:</td><td class="var-val">0</td><td class="var-name">Key of right child:</td><td class="var-val">5</td></tr>
+  </table>
+  <div class="graph-container">
+    <img src="../svg/ORIGINAL_ortho.svg" alt="List State">
+  </div>
+</div>
+<div class="dump-card">
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:33</span></div>
+  <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_buffer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:111</span></div>
+  <div class="meta"><strong>DUMP #2</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/ORIGINAL_AFTER_SIMPLIFY_ortho.svg</span></div>
+  <table class="stats-table">
+    <tr><td class="var-name">Size:</td><td class="var-val">10</td><td class="var-name">Key of root:</td><td class="var-val">4</td><td class="var-name">Data of root:</td><td class="var-val">*</td><td class="var-name">Key of left child:</td><td class="var-val">0</td><td class="var-name">Key of right child:</td><td class="var-val">5</td></tr>
+  </table>
+  <div class="graph-container">
+    <img src="../svg/ORIGINAL_AFTER_SIMPLIFY_ortho.svg" alt="List State">
+  </div>
+</div>
+<div class="dump-card">
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:49</span></div>
+  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">tree_diff()</span> at <span class="meta-file">src/diff/differentiator_diff.c:251</span></div>
+  <div class="meta"><strong>DUMP #3</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/AFTER_DIFF_ortho.svg</span></div>
+  <table class="stats-table">
+    <tr><td class="var-name">Size:</td><td class="var-val">45</td><td class="var-name">Key of root:</td><td class="var-val">21</td><td class="var-name">Data of root:</td><td class="var-val">+</td><td class="var-name">Key of left child:</td><td class="var-val">15</td><td class="var-name">Key of right child:</td><td class="var-val">26</td></tr>
+  </table>
+  <div class="graph-container">
+    <img src="../svg/AFTER_DIFF_ortho.svg" alt="List State">
+  </div>
+</div>
+<div class="dump-card">
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:60</span></div>
+  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">tree_diff()</span> at <span class="meta-file">src/diff/differentiator_diff.c:251</span></div>
+  <div class="meta"><strong>DUMP #4</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/DERIVATIVE_ortho.svg</span></div>
+  <table class="stats-table">
+    <tr><td class="var-name">Size:</td><td class="var-val">32</td><td class="var-name">Key of root:</td><td class="var-val">14</td><td class="var-name">Data of root:</td><td class="var-val">+</td><td class="var-name">Key of left child:</td><td class="var-val">8</td><td class="var-name">Key of right child:</td><td class="var-val">19</td></tr>
+  </table>
+  <div class="graph-container">
+    <img src="../svg/DERIVATIVE_ortho.svg" alt="List State">
+  </div>
+</div>

@@ -56,7 +56,7 @@ int bfs(const Tree* t) {
     ASSERT(err == LIST_OK);
 
     err = list_elem_push(&queue, t->root, queue.prev[0], NULL);
-    ASSERT(err != LIST_OK);
+    ASSERT(err == LIST_OK);
     int prev_width = 1;
     int next_width = 0;
 

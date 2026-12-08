@@ -26,13 +26,15 @@
 
 #define TREE_GV_MODE "ARCS"  // тип используемых стрелок в дампе дерева
 
-#define MAX_VARS 200
-#define MAX_VAR_LEN 20
 #define VAR_POISON ((double)0x8BADF00DU)
-#define TREE_MAX_BUF_CAP 100000
 
-#define MAX_NODE_LEN 1000
-#define MAX_OF_NODES 1000
+enum {
+    MAX_VARS         = 200,
+    MAX_VAR_LEN      = 20,
+    TREE_MAX_BUF_CAP = 100000,
+    MAX_NODE_LEN     = 1000,
+    MAX_OF_NODES     = 1000,
+};
 
 /* -------------------------------- Определение структуры дерева -------------------------------- */
 
@@ -51,7 +53,7 @@ typedef enum {
 } NodeType;
 
 typedef struct {
-    char name[MAX_VAR_LEN];  // имя переменной - указатель на позицию начала в едином буфере
+    char name[MAX_VAR_LEN];  // единый буфер всех строк дерева
     double value;            // в будущем для построения графиков и вычисления производной в точке
 } Variable;
 
@@ -74,8 +76,8 @@ typedef enum {
 } OpType;
 
 typedef struct OpInfo {
-    char* operation_ord;
-    char* operation_tex;
+    const char* operation_ord;
+    const char* operation_tex;
     int priority;
     int min_children;  // 1 для унарных и 2 для бинарных
     int max_children;  // 1 для sin условно и 2 для бинарных и 2 для +/-
@@ -97,7 +99,7 @@ typedef union NodeElem {
 
 typedef struct Node {
     int key;
-    int type;
+    NodeType type;
     NodeElem data;
     struct Node* left;
     struct Node* right;
