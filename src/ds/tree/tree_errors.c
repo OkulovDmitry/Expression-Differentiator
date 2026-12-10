@@ -60,8 +60,8 @@ const char* tree_strerror(tree_err_t err) {
             return "tree has not a table with vars\n";
         case TREE_VARS_CORRYPTED:
             return "something went wrong with the vars table\n";
-        case TREE_BUFFER_CORRYPTED:
-            return "buffer is in wrong format\n";
+        case TREE_BUFER_CORRYPTED:
+            return "bufer is in wrong format\n";
         case NULL_PTR:
             return "null pointer in function\n";
         case DOUBLE_QUOTE_MISSING:

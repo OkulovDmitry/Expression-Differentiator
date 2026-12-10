@@ -82,10 +82,16 @@ tree_err_t node_dump_graph(const Tree* t, const Node* n, int* qur_num, FILE* out
     {
         fprintf(out, "  cell%d [shape=\"%s\" , fillcolor=\"" GV_HDR_FILL "\", color=\"" GV_HDR_BORDER
                      "\","
-                     " label=\"ROOT\\nkey: %d",
+                     " label=\"ROOT\\nkey: %d\n",
                 *qur_num, shape, n->key);
         fprintf(out, "\\ndata: ");
         print_data(out, n, t->var_table);
+        if (n->type == VAR_TYPE) {
+            if (t->var_table && n->data.var_data < t->var_table->size && t->var_table->vars[n->data.var_data].value != VAR_POISON)
+                fprintf(out, ": %lf\n", t->var_table->vars[n->data.var_data].value);
+            else
+                fprintf(out, "%s", ": no value\n");
+        } else fprintf(out, "\n");
 
     } else {
         int is_free         = (n->type == NON_TYPE);
@@ -105,6 +111,12 @@ tree_err_t node_dump_graph(const Tree* t, const Node* n, int* qur_num, FILE* out
                     n->key, number_of_child);
         }
         print_data(out, n, t->var_table);
+        if (n->type == VAR_TYPE) {
+            if (t->var_table && n->data.var_data < t->var_table->size && t->var_table->vars[n->data.var_data].value != VAR_POISON)
+                fprintf(out, ": %lf\n", t->var_table->vars[n->data.var_data].value);
+            else
+                fprintf(out, "%s", ": no value\n");
+        } else fprintf(out, "\n");
     }
 
     if (n->type >= NUM_TYPE) {

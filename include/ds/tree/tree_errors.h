@@ -7,13 +7,13 @@
 typedef enum {
     TREE_OK = 0,  //
     // Предупреждения 0...99
-    NULL_PTR           = 7,  //
     TREE_NULL_PTR      = 1,  //
     NODE_NULL_PTR      = 2,  //
     TREE_NOT_FOUND     = 3,  //
     TREE_NO_MEM        = 4,  //
     TREE_IO_ERROR      = 5,  //
     TREE_DOT_CANT_OPEN = 6,  //
+    NULL_PTR           = 7,  //
     // Ошибки структуры 100...199
     TREE_DUPLICATE                = 100,  //
     TREE_WRONG_KEY                = 101,  //
@@ -29,7 +29,7 @@ typedef enum {
     TREE_OP_WRONG_NUMBER_OF_CHILD = 111,  //
     TREE_VAR_TABLE_NOT_FOUND      = 112,  //
     TREE_VARS_CORRYPTED           = 113,  //
-    TREE_BUFFER_CORRYPTED         = 114,  //
+    TREE_BUFER_CORRYPTED          = 114,  //
     // ошибки чтения файла 200+
     DOUBLE_QUOTE_MISSING               = 200,  //
     NILL_MISSING                       = 201,  //

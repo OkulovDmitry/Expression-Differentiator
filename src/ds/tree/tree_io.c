@@ -16,11 +16,11 @@
 
 #include <stdio.h>
 
+#include "my_assert.h"
+#include "tree_core.h"
 #include "tree_defs.h"
 #include "tree_errors.h"
-#include "tree_core.h"
 #include "tree_ops.h"
-#include "my_assert.h"
 #include "tree_validate.h"
 /*============================================================================================================================
   ============================================================================================================================
@@ -101,7 +101,7 @@ static tree_err_t infix_node_take(char** pos, char* word, Tree* t, Node** node, 
             err = resize_up(t);
             if (err != TREE_OK) return err;
         }
-        char* dst = t->buffer + t->buf_used;
+        char* dst = t->bufer + t->buf_used;
         memcpy(dst, word, need);
         t->buf_used += need;
 
@@ -152,9 +152,9 @@ static tree_err_t infix_node_take(char** pos, char* word, Tree* t, Node** node, 
 }
 
 tree_err_t infix_read(Tree* t, const char* name) {
-    tree_load_to_buffer(t, name);
+    tree_load_to_bufer(t, name);
 
-    char* pos = &t->buffer[0];
+    char* pos = &t->bufer[0];
     char word[MAX_NODE_LEN];
     size_t tree_size = 0;
 

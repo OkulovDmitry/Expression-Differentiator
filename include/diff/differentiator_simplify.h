@@ -6,4 +6,4 @@
 #include "tree_fwd.h"
 
 // Упрощение дерева снизу вверх
-tree_err_t tree_simplify(Tree* t);
+tree_err_t tree_simplify(Tree* t, const char* mode);

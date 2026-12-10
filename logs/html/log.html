@@ -41,21 +41,21 @@
    }
    .var-name { color: #9cdcfe; font-weight: bold; }
    .var-val { color: #b5cea8; }
-    .graph-container {
-        background-color: #1B1F24;
-        border: 1px solid #30363D;
-        padding: 15px;
-        border-radius: 4px;
-        margin-top: 15px;
-        display: inline-block;
-        max-width: 100%;
-        overflow-x: auto;
-    }
+ .graph-container {
+   position: relative;
+   background-color: #1B1F24;
+   border: 1px solid #30363D;
+   border-radius: 4px;
+   margin-top: 15px;
+   width: 100%;
+   height: 75vh;
+   overflow: hidden;
+   cursor: grab;
+ }
     img {
         max-width: 100%;
         max-height: 85vh;
         height: auto;
-        display: block;
     }
     img.zoomed {
         max-width: none;
@@ -88,8 +88,62 @@
    }
 </style>
 <script>
-document.addEventListener('click', function(e) {
-    if (e.target.tagName === 'IMG') e.target.classList.toggle('zoomed');
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.graph-container').forEach(container => {
+    const img = container.querySelector('img');
+    if (!img) return;
+    const hint = document.createElement('div');
+    hint.className = 'zoom-hint';
+    hint.textContent = 'Щипок / Ctrl+колесо: зум | Свайп 2 пальцами / ЛКМ: двигать | Двойной клик: сброс';
+    container.appendChild(hint);
+
+    let scale = 1, panX = 0, panY = 0;
+    let isDragging = false, startX = 0, startY = 0;
+
+    const update = () => {
+      img.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    };
+
+    container.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (e.ctrlKey) {
+        const rect = container.getBoundingClientRect();
+        const xs = (e.clientX - rect.left - panX) / scale;
+        const ys = (e.clientY - rect.top - panY) / scale;
+        const clampedDelta = Math.max(-25, Math.min(25, e.deltaY));
+        const zoomFactor = Math.exp(-clampedDelta * 0.003);
+        const newScale = Math.min(Math.max(0.2, scale * zoomFactor), 10);
+        panX = e.clientX - rect.left - xs * newScale;
+        panY = e.clientY - rect.top - ys * newScale;
+        scale = newScale;
+      } else {
+        panX -= e.deltaX;
+        panY -= e.deltaY;
+      }
+      update();
+    }, { passive: false });
+
+    container.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      update();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    container.addEventListener('dblclick', () => {
+      scale = 1; panX = 0; panY = 0;
+      update();
+    });
+  });
 });
 </script>
 </head>
@@ -97,10 +151,10 @@ document.addEventListener('click', function(e) {
 <h1>Tree Execution History</h1>
 <div class="dump-card">
   <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:21</span></div>
-  <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_buffer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:111</span></div>
+  <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_bufer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:125</span></div>
   <div class="meta"><strong>DUMP #1</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/ORIGINAL_ortho.svg</span></div>
   <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">10</td><td class="var-name">Key of root:</td><td class="var-val">4</td><td class="var-name">Data of root:</td><td class="var-val">*</td><td class="var-name">Key of left child:</td><td class="var-val">0</td><td class="var-name">Key of right child:</td><td class="var-val">5</td></tr>
+    <tr><td class="var-name">Size:</td><td class="var-val">15</td><td class="var-name">Key of root:</td><td class="var-val">11</td><td class="var-name">Data of root:</td><td class="var-val">;</td><td class="var-name">Key of left child:</td><td class="var-val">7</td><td class="var-name">Key of right child:</td><td class="var-val">13</td></tr>
   </table>
   <div class="graph-container">
     <img src="../svg/ORIGINAL_ortho.svg" alt="List State">
@@ -108,34 +162,25 @@ document.addEventListener('click', function(e) {
 </div>
 <div class="dump-card">
   <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:33</span></div>
-  <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_buffer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:111</span></div>
+  <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_bufer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:125</span></div>
   <div class="meta"><strong>DUMP #2</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/ORIGINAL_AFTER_SIMPLIFY_ortho.svg</span></div>
   <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">10</td><td class="var-name">Key of root:</td><td class="var-val">4</td><td class="var-name">Data of root:</td><td class="var-val">*</td><td class="var-name">Key of left child:</td><td class="var-val">0</td><td class="var-name">Key of right child:</td><td class="var-val">5</td></tr>
+    <tr><td class="var-name">Size:</td><td class="var-val">15</td><td class="var-name">Key of root:</td><td class="var-val">11</td><td class="var-name">Data of root:</td><td class="var-val">;</td><td class="var-name">Key of left child:</td><td class="var-val">7</td><td class="var-name">Key of right child:</td><td class="var-val">13</td></tr>
   </table>
   <div class="graph-container">
     <img src="../svg/ORIGINAL_AFTER_SIMPLIFY_ortho.svg" alt="List State">
   </div>
 </div>
 <div class="dump-card">
-  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:49</span></div>
-  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">tree_diff()</span> at <span class="meta-file">src/diff/differentiator_diff.c:251</span></div>
-  <div class="meta"><strong>DUMP #3</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/AFTER_DIFF_ortho.svg</span></div>
+  <div class="meta">Dump called from <span class="meta-func">tree_dump_hook()</span> at <span class="meta-file">src/ds/tree/tree_dump.c:266</span></div>
+  <div class="meta">Tree <span class="meta-func">?</span> created in <span class="meta-func">?()</span> at <span class="meta-file">?:0</span></div>
+  <div class="error"><b>ASSERT FAILED</b> at src/main.c:43 in main()<br>condition: <code>err == TREE_OK</code></div>
+  <div class="meta"><strong>DUMP #3</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/stderr_ortho.svg</span></div>
   <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">45</td><td class="var-name">Key of root:</td><td class="var-val">21</td><td class="var-name">Data of root:</td><td class="var-val">+</td><td class="var-name">Key of left child:</td><td class="var-val">15</td><td class="var-name">Key of right child:</td><td class="var-val">26</td></tr>
+    <tr><td class="var-name">Size:</td><td class="var-val">0 (Empty tree)</td>
+</tr>
   </table>
   <div class="graph-container">
-    <img src="../svg/AFTER_DIFF_ortho.svg" alt="List State">
-  </div>
-</div>
-<div class="dump-card">
-  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:60</span></div>
-  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">tree_diff()</span> at <span class="meta-file">src/diff/differentiator_diff.c:251</span></div>
-  <div class="meta"><strong>DUMP #4</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/DERIVATIVE_ortho.svg</span></div>
-  <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">32</td><td class="var-name">Key of root:</td><td class="var-val">14</td><td class="var-name">Data of root:</td><td class="var-val">+</td><td class="var-name">Key of left child:</td><td class="var-val">8</td><td class="var-name">Key of right child:</td><td class="var-val">19</td></tr>
-  </table>
-  <div class="graph-container">
-    <img src="../svg/DERIVATIVE_ortho.svg" alt="List State">
+    <img src="../svg/stderr_ortho.svg" alt="List State">
   </div>
 </div>

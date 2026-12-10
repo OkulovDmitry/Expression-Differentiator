@@ -25,7 +25,9 @@
     parse_unary()  - обрабатывает унарный +/- (знак + или - перед выражением у которого только один операнд)
 
     parse_power()  - возведение в степень которое вычисляется раньше умножения и деления (высший приоритет, правоассоциативность)
-    parse_factor() - обрабатывает числа, переменные, функции, скобки - вообщем как бы неделимые части
+    parse_factor() - обрабатывает числа, переменные, константы(pi, e), функции, скобки - вообщем как бы неделимые части
+    parse_statement() - обрабатывает инструкции (if, else, while, x=..., ....)
+    parse_program() - обрабатывает последовательность команд разделенных ;
 
     По сути unary над power чтобы -x^2 дало -(x^2), а не (-x)^2
     А вpower справа unary чтобы работало 2^-3
@@ -44,7 +46,7 @@
 */
 
 typedef struct {
-    char* pos;  // текущая позиция в t->buffer
+    char* pos;  // текущая позиция в t->bufer
     Tree* tree;
     tree_err_t err;  // первая возникшая ошибка
 } Parser;
@@ -64,6 +66,16 @@ static bool var_name_ok(const char* name) {
         if (!(isalnum((unsigned char)*p)) && *p != '_') return false;
 
     return true;
+}
+
+static bool find_const_name(const char* name, double* const_data) {
+    for (int i = 0; i < NUMBER_OF_CONSTS; i++) {
+        if (!strcmp(consts_info[i].const_name, name)) {
+            *const_data = consts_info[i].const_data;
+            return true;
+        }
+    }
+    return false;
 }
 
 static tree_err_t var_get_or_add(VarTable* table, const char* name, size_t* idx) {
@@ -90,9 +102,13 @@ static tree_err_t var_get_or_add(VarTable* table, const char* name, size_t* idx)
             fill_vartable_poison(table, table->size);
         }
 
-        snprintf(table->vars[table->size].name, (size_t)(MAX_VAR_LEN),"%s", name);
-        table->vars[table->size].value = VAR_POISON;
-        *idx                           = table->size;
+        snprintf(table->vars[table->size].name, (size_t)(MAX_VAR_LEN), "%s", name);
+        double const_data = VAR_POISON;
+        if (find_const_name(name, &const_data))
+            table->vars[table->size].value = const_data;
+        else
+            table->vars[table->size].value = VAR_POISON;
+        *idx = table->size;
         table->size++;
         return TREE_OK;
     }
@@ -130,6 +146,112 @@ static bool find_unary_func(const char* word, OpType* op) {
 }
 
 static Node* parse_expr(Parser* p);
+static Node* parse_statement(Parser* p);
+
+static Node* parse_program(Parser* p) {
+    skip_ws(p);
+    if (*(p->pos) == '\0') return NULL;
+
+    Node* first_statement = parse_statement(p);
+    if (!first_statement) return NULL;
+
+    while (true) {
+        skip_ws(p);
+        if (*(p->pos) != ';') {
+            p->err = TREE_CORRYPTED;
+            printf("CORRYPTED\n");
+            tree_node_destroy(first_statement);
+            return NULL;
+        }
+        p->pos++;
+
+        skip_ws(p);
+        if (*(p->pos) == '\0') break;
+
+        Node* second_statement = parse_statement(p);
+        if (!second_statement) {
+            tree_node_destroy(first_statement);
+            tree_node_destroy(second_statement);
+            return NULL;
+        }
+
+        NodeElem d      = {.op_data = OP_SEQ};
+        first_statement = create_new_node(p, OP_TYPE, d, first_statement, second_statement);
+        if (!first_statement) {
+            //printf("I was here\n");
+            return NULL;
+        }
+    }
+    return first_statement;
+}
+
+static Node* parse_statement(Parser* p) {
+    skip_ws(p);
+    char c = *p->pos;
+
+    // сначала проверяем не переменная ли в начале
+    // затем парсим равно если переменная
+    // иначе сразу вызываем parse_expr
+
+    char* statement_pos = p->pos;
+
+    if (isalpha((unsigned char)c) || c == '_') {  // перед нами должна быть переменная - иначе у нас выражение для дифференцирования
+        char word[MAX_VAR_LEN];
+        size_t len = 0;
+
+        while (isalpha((unsigned char)*p->pos) || *p->pos == '_' || (c >= '0' && c <= '9')) {
+            if (len + 1 >= MAX_VAR_LEN) {
+                p->err = TREE_VAR_WRONG_FORMAT;
+                return NULL;
+            }
+            word[len++] = *p->pos++;
+        }
+        word[len] = '\0';
+
+        skip_ws(p);
+        c = *p->pos;
+
+        if (c != '=') {  // значит все таки выражение для дифференцирования
+            p->pos = statement_pos;
+            return parse_expr(p);
+        }
+
+        p->pos++;
+
+        OpType op;
+        if (find_unary_func(word, &op)) {  // перед нами функция которая пытается стать переменной
+            p->err = TREE_CORRYPTED;
+            return NULL;
+        }
+
+        size_t idx = 0;  // перед нами константа или переменная
+        p->err     = var_get_or_add(p->tree->var_table, word, &idx);
+        if (p->err != TREE_OK) return NULL;
+        NodeElem d             = {.var_data = idx};
+        Node* first_statement  = create_new_node(p, VAR_TYPE, d, NULL, NULL);
+        Node* second_statement = parse_expr(p);
+
+        if (!first_statement) {
+            tree_node_destroy(first_statement);
+            return NULL;
+        }
+        if (!second_statement) {
+            tree_node_destroy(second_statement);
+            return NULL;
+        }
+
+        NodeElem d_root = {.op_data = (c == '=') ? OP_ASS : OP_ASS};
+        first_statement = create_new_node(p, OP_TYPE, d_root, first_statement, second_statement);
+        if (!first_statement) return NULL;
+
+        return first_statement;
+    } else {
+        return parse_expr(p);
+    }
+
+    p->err = TREE_CORRYPTED;
+    return NULL;
+}
 
 static Node* parse_factor(Parser* p) {
     skip_ws(p);
@@ -145,11 +267,12 @@ static Node* parse_factor(Parser* p) {
             tree_node_destroy(inner);
             return NULL;
         }
+        //printf("now symbol after ): %c\n", *(p->pos+1));
         p->pos++;
         return inner;
     }
 
-    if (isdigit((unsigned char)c) || c == '.') {  // перед нами константа
+    if (isdigit((unsigned char)c) || c == '.') {  // перед нами число
         char* end = NULL;
         double v  = strtod(p->pos, &end);  // как оказалось strtod и числа .5 умеет разбирать
         if (end == p->pos) {
@@ -161,7 +284,7 @@ static Node* parse_factor(Parser* p) {
         return create_new_node(p, NUM_TYPE, d, NULL, NULL);
     }
 
-    if (isalpha((unsigned char)c) || c == '_') {  // перед нами должна быть переменная дальше бога нет
+    if (isalpha((unsigned char)c) || c == '_' || (c <= '9' && c >= '0')) {  // перед нами должна быть функция, константа или переменная
         char word[MAX_VAR_LEN];
         size_t len = 0;
         while (isalnum((unsigned char)*p->pos) || *p->pos == '_') {
@@ -174,7 +297,7 @@ static Node* parse_factor(Parser* p) {
         word[len] = '\0';
 
         OpType op;
-        if (find_unary_func(word, &op)) {
+        if (find_unary_func(word, &op)) {  // перед нами функция
             skip_ws(p);
             if (*p->pos != '(') {
                 p->err = TREE_CORRYPTED;
@@ -194,13 +317,14 @@ static Node* parse_factor(Parser* p) {
             return create_new_node(p, OP_TYPE, d, NULL, arg);  // аргумент в right
         }
 
-        size_t idx = 0;
+        size_t idx = 0;  // перед нами константа или переменная
         p->err     = var_get_or_add(p->tree->var_table, word, &idx);
         if (p->err != TREE_OK) return NULL;
         NodeElem d = {.var_data = idx};
         return create_new_node(p, VAR_TYPE, d, NULL, NULL);
     }
 
+    //printf("I was here\n");
     p->err = ERROR_INVALID_NODE_CONTENT;
     return NULL;
 }
@@ -279,10 +403,10 @@ static Node* parse_expr(Parser* p) {
 }
 
 tree_err_t diff_read(Tree* t, const char* name) {
-    tree_load_to_buffer(t, name);
+    tree_load_to_bufer(t, name);
 
-    Parser p = {.pos = t->buffer, .tree = t, .err = TREE_OK};
-    t->root  = parse_expr(&p);
+    Parser p = {.pos = t->bufer, .tree = t, .err = TREE_OK};
+    t->root  = parse_program(&p);
 
     if (p.err == TREE_OK) {
         skip_ws(&p);
@@ -290,9 +414,9 @@ tree_err_t diff_read(Tree* t, const char* name) {
         if (!t->root) p.err = ERROR_NULL_FILE;
     }
     if (p.err != TREE_OK) {
-        tree_node_destroy(t->root);
-        t->root = NULL;
-        t->size = 0;
+        //printf("I was here\n");
+        tree_destroy(t);
+        //printf("I WAS HERE\n");
         return p.err;
     }
 

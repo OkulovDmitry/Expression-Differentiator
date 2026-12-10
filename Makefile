@@ -52,16 +52,16 @@ all: dirs $(TARGET)
 # Префикс говорит make игнорировать ошибку если директория уже существует
 dirs:
 	-@if not exist $(OBJ_DIR) mkdir $(OBJ_DIR)
-	-@if not exist $(OBJ_DIR) mkdir $(OBJ_DIR)\common
-	-@if not exist $(OBJ_DIR) mkdir $(OBJ_DIR)\diff
-	-@if not exist $(OBJ_DIR) mkdir $(OBJ_DIR)\ds
-	-@if not exist $(OBJ_DIR) mkdir $(OBJ_DIR)\ds\tree
-	-@if not exist $(OBJ_DIR) mkdir $(LOGS_DIR)
-	-@if not exist $(OBJ_DIR) mkdir $(LOGS_DIR)\dot
-	-@if not exist $(OBJ_DIR) mkdir $(LOGS_DIR)\svg
-	-@if not exist $(OBJ_DIR) mkdir $(LOGS_DIR)\txt
-	-@if not exist $(OBJ_DIR) mkdir $(LOGS_DIR)\html
-	-@if not exist $(OBJ_DIR) mkdir $(LOGS_DIR)\svg
+	-@if not exist $(OBJ_DIR)\common mkdir $(OBJ_DIR)\common
+	-@if not exist $(OBJ_DIR)\diff mkdir $(OBJ_DIR)\diff
+	-@if not exist $(OBJ_DIR)\ds mkdir $(OBJ_DIR)\ds
+	-@if not exist $(OBJ_DIR)\ds\tree mkdir $(OBJ_DIR)\ds\tree
+	-@if not exist $(LOGS_DIR) mkdir $(LOGS_DIR)
+	-@if not exist $(LOGS_DIR)\dot mkdir $(LOGS_DIR)\dot
+	-@if not exist $(LOGS_DIR)\svg mkdir $(LOGS_DIR)\svg
+	-@if not exist  $(LOGS_DIR)\txt mkdir $(LOGS_DIR)\txt
+	-@if not exist $(LOGS_DIR)\html mkdir $(LOGS_DIR)\html
+	-@if not exist $(LOGS_DIR)\svg mkdir $(LOGS_DIR)\svg
 
 # ============================================================================
 #  Линковка

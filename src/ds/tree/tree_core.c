@@ -26,14 +26,22 @@
 /* ---- Разрушение узла ---- */
 void tree_node_destroy(Node* n) {
     if (!n) return;
+    static int k = 0;
+    k++;
+    printf("%i\n", k);
+    if (k > MAX_TREE_DESTOYS) return;
     tree_node_destroy(n->left);
     tree_node_destroy(n->right);
+    //printf("I WANT FREE\n");
+    //fprintf(stderr, "FREEING: %p\n", (void*)n);
+    fflush(stderr);
     free(n);
+    //printf("SUCESS\n\n");
 }
 
 /* ---- Заполнение буфера '\0' ---- */
 void fill_poison(Tree* t, size_t from) {
-    for (size_t i = from; i < t->buf_cap; i++) t->buffer[i] = '\0';
+    for (size_t i = from; i < t->buf_cap; i++) t->bufer[i] = '\0';
 }
 
 /* ---- Заполнение части таблицы меток POISON ---- */
@@ -54,14 +62,14 @@ tree_err_t tree_init(Tree* t TREE_PLACE_IN) {
     t->size     = 0;
     t->buf_used = 0;
     t->buf_cap  = 800;
-    t->buffer   = calloc(1, t->buf_cap);
-    if (!t->buffer) return TREE_NO_MEM;
+    t->bufer    = calloc(1, t->buf_cap);
+    if (!t->bufer) return TREE_NO_MEM;
     fill_poison(t, t->buf_used);
 
     t->var_table = calloc(1, sizeof(VarTable));
     if (!t->var_table) {
-        free(t->buffer);
-        t->buffer = NULL;
+        free(t->bufer);
+        t->bufer = NULL;
         return TREE_NO_MEM;
     }
 
@@ -72,8 +80,8 @@ tree_err_t tree_init(Tree* t TREE_PLACE_IN) {
     if (!t->var_table->vars) {
         free(t->var_table);
         t->var_table = NULL;
-        free(t->buffer);
-        t->buffer = NULL;
+        free(t->bufer);
+        t->bufer = NULL;
         return TREE_NO_MEM;
     }
     fill_vartable_poison(t->var_table, 0);
@@ -91,11 +99,12 @@ tree_err_t tree_init(Tree* t TREE_PLACE_IN) {
 /* ---- Освобождает все узлы - обход снизу вверх ---- */
 void tree_destroy(Tree* t) {
     if (!t) return;
+    //tree_dump_graph_at("BEFORE_DESTROY", t, __FILE__, __LINE__, "tree_destroy");
     tree_node_destroy(t->root);
     t->root = NULL;
     t->size = 0;
-    free(t->buffer);
-    t->buffer   = NULL;
+    if (t->bufer) free(t->bufer);
+    t->bufer    = NULL;
     t->buf_cap  = 0;
     t->buf_used = 0;
     if (t->var_table) {
@@ -109,6 +118,7 @@ void tree_destroy(Tree* t) {
     t->line     = 0;
     t->name     = NULL;
 #endif
+    t = NULL;
 }
 
 /* ---- Вставка узла ---- */
@@ -138,7 +148,7 @@ tree_err_t tree_insert(Tree* t, int key, int type, NodeElem data, Node** out_nod
                 return err;
             }
         }
-        char* dst = t->buffer + t->buf_used;
+        char* dst = t->bufer + t->buf_used;
         memcpy(dst, src, need);
         t->buf_used += need;
         data.string_data = dst;
@@ -217,14 +227,14 @@ tree_err_t resize_up(Tree* t) {
     size_t new_cap = 2 * t->buf_cap + 1;
     if (new_cap > TREE_MAX_BUF_CAP) return TREE_NO_MEM;
 
-    char* old_buffer = t->buffer;
-    char* temp       = realloc(t->buffer, new_cap);
+    char* old_bufer = t->bufer;
+    char* temp      = realloc(t->bufer, new_cap);
     if (!temp) return TREE_NO_MEM;
 
-    t->buffer  = temp;
+    t->bufer   = temp;
     t->buf_cap = new_cap;
 
-    ptrdiff_t delta = t->buffer - old_buffer;
+    ptrdiff_t delta = t->bufer - old_bufer;
     if (delta != 0) {
         update_string_ptrs(t->root, delta);
     }  // тут я перевешиваю все указатели на строки

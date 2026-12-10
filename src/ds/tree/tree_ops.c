@@ -1,9 +1,9 @@
 #include "tree_ops.h"
 
-#include "tree_defs.h"
 #include "my_assert.h"
-#include "tree_errors.h"
 #include "tree_core.h"
+#include "tree_defs.h"
+#include "tree_errors.h"
 
 const OpInfo op_info[NUMBER_OF_OPERATIONS] = {
     {.operation_ord = "+", .operation_tex = "+", .priority = 1, .min_children = 1, .max_children = 2},
@@ -14,6 +14,20 @@ const OpInfo op_info[NUMBER_OF_OPERATIONS] = {
     {.operation_ord = "cos", .operation_tex = "\\cos", .priority = 4, .min_children = 1, .max_children = 1},
     {.operation_ord = "ln", .operation_tex = "\\ln", .priority = 4, .min_children = 1, .max_children = 1},
     {.operation_ord = "^", .operation_tex = "^", .priority = 3, .min_children = 2, .max_children = 2},
+    {.operation_ord = "=", .operation_tex = "=", .priority = 1, .min_children = 2, .max_children = 2},
+    {.operation_ord = ";", .operation_tex = ";", .priority = 1, .min_children = 1, .max_children = 2},
+};
+
+const ConstInfo consts_info[NUMBER_OF_CONSTS] = {
+    {.const_tex_name = "\pi", .const_name = "pi", .const_data = 3.14},
+    {.const_tex_name = "e", .const_name = "e", .const_data = 2.73},
+    {.const_tex_name = "g", .const_name = "g", .const_data = 9.81},
+    {.const_tex_name = "\alpha", .const_name = "alpha", .const_data = VAR_POISON},
+    {.const_tex_name = "\beta", .const_name = "beta", .const_data = VAR_POISON},
+    {.const_tex_name = "\gamma", .const_name = "gamma", .const_data = VAR_POISON},
+    {.const_tex_name = "\delta", .const_name = "delta", .const_data = VAR_POISON},
+    {.const_tex_name = "\epsilon", .const_name = "epsilon", .const_data = VAR_POISON},
+    {.const_tex_name = "\zeta", .const_name = "zeta", .const_data = VAR_POISON},
 };
 
 static void renumber_node(Node* n, int* counter) {
@@ -82,7 +96,7 @@ void print_tex_data(FILE* o, const Node* n, const VarTable* table) {
     }
 }
 
-tree_err_t tree_load_to_buffer(Tree* t, const char* file_name) {
+tree_err_t tree_load_to_bufer(Tree* t, const char* file_name) {
     if (!t || !file_name) return TREE_NULL_PTR;
 
     FILE* in = fopen(file_name, "rb");
@@ -104,7 +118,7 @@ tree_err_t tree_load_to_buffer(Tree* t, const char* file_name) {
     }
     if ((size_t)sz + 1 > TREE_MAX_BUF_CAP) {
         fclose(in);
-        return TREE_BUFFER_CORRYPTED;
+        return TREE_BUFER_CORRYPTED;
     }
 
     tree_destroy(t);
@@ -122,9 +136,9 @@ tree_err_t tree_load_to_buffer(Tree* t, const char* file_name) {
         }
     }  // создаем буфер под файл
 
-    size_t got = fread(t->buffer, 1, (size_t)sz, in);
+    size_t got = fread(t->bufer, 1, (size_t)sz, in);
     fclose(in);  // принимаем буфер
 
     t->buf_used = got;
-    memset(t->buffer + got, 0, t->buf_cap - got);  // обнуляем хвост буфера
+    memset(t->bufer + got, 0, t->buf_cap - got);  // обнуляем хвост буфера
 }

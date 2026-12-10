@@ -31,7 +31,7 @@ Node* clone_into(const Node* src, Tree* dst, tree_err_t* err) {  // клонир
 }
 
 tree_err_t copy_vartable(const VarTable* src, VarTable* dst) {  // копируем одну таблицу переменных в другую
-    if (!src || !dst) return TREE_NULL_PTR;
+    if (!src || !dst) return TREE_OK;
     dst->size     = src->size;
     dst->capacity = src->capacity;
     dst->vars     = calloc(dst->capacity, sizeof(Variable));

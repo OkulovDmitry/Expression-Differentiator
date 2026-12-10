@@ -205,9 +205,9 @@ void latex_tree_dump(const char* name, const Tree* t, const char* comment) {
     }
 
     size_t budget = t->size;
-    fputs("\\[\n", o);
+    fputs("\\begin{dmath*}\n", o);
     latex_dump_node(o, t->root, 0, &budget, t->var_table);
-    fputs("\n\\]\n\n", o);
+    fputs("\n\\end{dmath*}\n\n", o);
 
     if (o != stderr && o != stdout) fclose(o);
 }
@@ -215,16 +215,19 @@ void latex_tree_dump(const char* name, const Tree* t, const char* comment) {
 void latex_dump_init(const char* name) {
     ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
 
-    FILE* o = fopen(name, "w"); // "w" только здесь — очищаем старый отчёт
+    FILE* o = fopen(name, "w");  // "w" только здесь — очищаем старый отчёт
     ASSERT_MSG(o != NULL, tree_strerror(NULL_PTR));
 
-    fputs("\\documentclass[a4paper,12pt]{article}\n"
-          "\\usepackage[utf8]{inputenc}\n"
-          "\\usepackage[T2A]{fontenc}\n"
-          "\\usepackage[russian]{babel}\n"
-          "\\usepackage{amsmath, amssymb}\n"
-          "\\usepackage[margin=2cm]{geometry}\n\n"
-          "\\begin{document}\n", o);
+    fputs(
+        "\\documentclass[a4paper,12pt]{article}\n"
+        "\\usepackage[utf8]{inputenc}\n"
+        "\\usepackage[T2A]{fontenc}\n"
+        "\\usepackage[russian]{babel}\n"
+        "\\usepackage{amsmath, amssymb}\n"
+        "\\usepackage{breqn}\n"
+        "\\usepackage[margin=2cm]{geometry}\n\n"
+        "\\begin{document}\n",
+        o);
 
     fclose(o);
 }
@@ -454,21 +457,21 @@ void tree_log_init() {
             "   }\n"
             "   .var-name { color: #9cdcfe; font-weight: bold; }\n"
             "   .var-val { color: #b5cea8; }\n"
-            "    .graph-container {\n"
-            "        background-color: #1B1F24;\n"
-            "        border: 1px solid #30363D;\n"
-            "        padding: 15px;\n"
-            "        border-radius: 4px;\n"
-            "        margin-top: 15px;\n"
-            "        display: inline-block;\n"
-            "        max-width: 100%%;\n"
-            "        overflow-x: auto;\n"
-            "    }\n"
+            " .graph-container {\n"
+            "   position: relative;\n"
+            "   background-color: #1B1F24;\n"
+            "   border: 1px solid #30363D;\n"
+            "   border-radius: 4px;\n"
+            "   margin-top: 15px;\n"
+            "   width: 100%%;\n"
+            "   height: 75vh;\n"
+            "   overflow: hidden;\n"
+            "   cursor: grab;\n"
+            " }\n"
             "    img {\n"
             "        max-width: 100%%;\n"
             "        max-height: 85vh;\n"
             "        height: auto;\n"
-            "        display: block;\n"
             "    }\n"
             "    img.zoomed {\n"
             "        max-width: none;\n"
@@ -501,8 +504,62 @@ void tree_log_init() {
             "   }\n"
             "</style>\n"
             "<script>\n"
-            "document.addEventListener('click', function(e) {\n"
-            "    if (e.target.tagName === 'IMG') e.target.classList.toggle('zoomed');\n"
+            "document.addEventListener('DOMContentLoaded', () => {\n"
+            "  document.querySelectorAll('.graph-container').forEach(container => {\n"
+            "    const img = container.querySelector('img');\n"
+            "    if (!img) return;\n"
+            "    const hint = document.createElement('div');\n"
+            "    hint.className = 'zoom-hint';\n"
+            "    hint.textContent = 'Щипок / Ctrl+колесо: зум | Свайп 2 пальцами / ЛКМ: двигать | Двойной клик: сброс';\n"
+            "    container.appendChild(hint);\n"
+            "\n"
+            "    let scale = 1, panX = 0, panY = 0;\n"
+            "    let isDragging = false, startX = 0, startY = 0;\n"
+            "\n"
+            "    const update = () => {\n"
+            "      img.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;\n"
+            "    };\n"
+            "\n"
+            "    container.addEventListener('wheel', e => {\n"
+            "      e.preventDefault();\n"
+            "      if (e.ctrlKey) {\n"
+            "        const rect = container.getBoundingClientRect();\n"
+            "        const xs = (e.clientX - rect.left - panX) / scale;\n"
+            "        const ys = (e.clientY - rect.top - panY) / scale;\n"
+            "        const clampedDelta = Math.max(-25, Math.min(25, e.deltaY));\n"
+            "        const zoomFactor = Math.exp(-clampedDelta * 0.003);\n"
+            "        const newScale = Math.min(Math.max(0.2, scale * zoomFactor), 10);\n"
+            "        panX = e.clientX - rect.left - xs * newScale;\n"
+            "        panY = e.clientY - rect.top - ys * newScale;\n"
+            "        scale = newScale;\n"
+            "      } else {\n"
+            "        panX -= e.deltaX;\n"
+            "        panY -= e.deltaY;\n"
+            "      }\n"
+            "      update();\n"
+            "    }, { passive: false });\n"
+            "\n"
+            "    container.addEventListener('mousedown', e => {\n"
+            "      if (e.button !== 0) return;\n"
+            "      isDragging = true;\n"
+            "      startX = e.clientX - panX;\n"
+            "      startY = e.clientY - panY;\n"
+            "    });\n"
+            "\n"
+            "    window.addEventListener('mousemove', e => {\n"
+            "      if (!isDragging) return;\n"
+            "      panX = e.clientX - startX;\n"
+            "      panY = e.clientY - startY;\n"
+            "      update();\n"
+            "    });\n"
+            "\n"
+            "    window.addEventListener('mouseup', () => { isDragging = false; });\n"
+            "\n"
+            "    container.addEventListener('dblclick', () => {\n"
+            "      scale = 1; panX = 0; panY = 0;\n"
+            "      update();\n"
+            "    });\n"
+            "  });\n"
             "});\n"
             "</script>\n"
             "</head>\n<body>\n<h1>Tree Execution History</h1>\n");

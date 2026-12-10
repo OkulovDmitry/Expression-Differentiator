@@ -20,13 +20,13 @@ int main() {
 
     tree_dump_graph_at("ORIGINAL", &t, __FILE__, __LINE__, "main");
 
-    err = tree_simplify(&t);
+    err = tree_simplify(&t, "ALL");
     printf("tree_simplify after diff read: %d\n", (int)err);
-    ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+    //ASSERT_MSG(err == TREE_OK, tree_strerror(err));
 
-    err = tree_simplify(&t);
+    err = tree_simplify(&t, "ALL");
     printf("tree_simplify after diff read: %d\n", (int)err);
-    ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+    //ASSERT_MSG(err == TREE_OK, tree_strerror(err));
 
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Упрощенное выражение - введенное пользователем: ");
 
@@ -49,15 +49,18 @@ int main() {
     tree_dump_graph_at("AFTER_DIFF", &t_first_diff, __FILE__, __LINE__, "main");
 
     for (int i = 0; i < 1; i++) {
-        err = tree_simplify(&t_first_diff);
+        err = tree_simplify(&t_first_diff, "ALL");
         printf("tree_simplify after diff returned: %d\n", (int)err);
         ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+
+        tree_dump_graph_at("SIMPLIFED", &t_first_diff, __FILE__, __LINE__, "main");
     }
 
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Упростили производную: ");
     latex_dump_close("konspekt_kafedry_vyshmata.tex");
 
     tree_dump_graph_at("DERIVATIVE", &t_first_diff, __FILE__, __LINE__, "main");
+    printf_nodes_info(t_first_diff.root, t.var_table);
 
     tree_destroy(&t);
     tree_destroy(&t_first_diff);

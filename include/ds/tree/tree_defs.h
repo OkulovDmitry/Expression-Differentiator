@@ -34,6 +34,8 @@ enum {
     TREE_MAX_BUF_CAP = 100000,
     MAX_NODE_LEN     = 1000,
     MAX_OF_NODES     = 1000,
+    NUMBER_OF_CONSTS = 9,
+    MAX_TREE_DESTOYS = 2000,
 };
 
 /* -------------------------------- Определение структуры дерева -------------------------------- */
@@ -72,6 +74,8 @@ typedef enum {
     OP_COS = 5,
     OP_LN  = 6,
     OP_POW = 7,
+    OP_ASS = 8,
+    OP_SEQ = 9,
     NUMBER_OF_OPERATIONS,
 } OpType;
 
@@ -83,7 +87,15 @@ typedef struct OpInfo {
     int max_children;  // 1 для sin условно и 2 для бинарных и 2 для +/-
 } OpInfo;
 
+typedef struct ConstInfo {
+    const char* const_name;
+    const char* const_tex_name;
+    const double const_data;
+} ConstInfo;
+
 extern const OpInfo op_info[NUMBER_OF_OPERATIONS];
+
+extern const ConstInfo consts_info[NUMBER_OF_CONSTS];
 
 typedef union NodeElem {
     // обычный элемент дерева
@@ -109,7 +121,7 @@ typedef struct Node {
 typedef struct Tree {
     Node* root;
     size_t size;
-    char* buffer;
+    char* bufer;
     size_t buf_used;
     size_t buf_cap;
     // для дифференциатора

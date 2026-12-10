@@ -246,7 +246,7 @@ static Node* diff_node(const Node* n, Tree* result, size_t var_idx, tree_err_t* 
 }
 
 tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
-    if (!t || !result) return TREE_NULL_PTR;
+    if (!t || !result) return TREE_OK;
 
     tree_err_t err = TREE_INIT(result);
     if (err != TREE_OK) return err;

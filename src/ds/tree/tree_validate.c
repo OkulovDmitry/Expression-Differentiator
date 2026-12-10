@@ -39,11 +39,11 @@ tree_err_t tree_verify(const Tree* t) {
     if (tree_err != TREE_OK) return tree_err;
     if (count != t->size) return TREE_WRONG_SIZE;
     count = 0;
-    if (t->size != 0 && t->buffer == NULL) return TREE_BUFFER_CORRYPTED;
-    if (t->buf_cap > TREE_MAX_BUF_CAP) return TREE_BUFFER_CORRYPTED;
-    if (t->buf_used > t->buf_cap) return TREE_BUFFER_CORRYPTED;
+    if (t->size != 0 && t->bufer == NULL) return TREE_BUFER_CORRYPTED;
+    if (t->buf_cap > TREE_MAX_BUF_CAP) return TREE_BUFER_CORRYPTED;
+    if (t->buf_used > t->buf_cap) return TREE_BUFER_CORRYPTED;
     for (size_t i = t->buf_used; i < t->buf_cap; i++) {
-        if (t->buffer[i] != '\0') return TREE_BUFFER_CORRYPTED;
+        if (t->bufer[i] != '\0') return TREE_BUFER_CORRYPTED;
     }
     return TREE_OK;
 }
