@@ -142,6 +142,23 @@ static tree_err_t replace_with_num(Node** node_ptr, double val, Tree* t) {
     return TREE_OK;
 }
 
+/* ==================== Макросы доступа и проверок ========================== */
+#define L_(node) ((node)->left)
+#define R_(node) ((node)->right)
+#define VAL_(node) ((node)->data.num_data)
+#define OP_(node) ((node)->data.op_data)
+#define IS_OP_(node) , op((node) && (node)->type == OP_TYPE && OP_(node) == op)
+#define EQUAL_(a, b) nodes_equal((a), (b))
+
+/* ==================== Макросы перестройки дерева =========================== */
+/* Ожидают в области видимости: Node** node_ptr, Tree* t*/
+#define TO_CHILD_(child) return replace_with_child(node_ptr, (child), t)
+#define TO_NUM_(val) return replace_with_NUM(node_ptr, (double)(val), t)
+#define SET_LEFT_NUM_(v)                                                                   \
+    do {                                                                                   \
+        tree_err_t _e = replace_with_num(&L_(node_ptr), (double)(v), t) if (_e) return _e; \
+    } while (0)
+
 static tree_err_t simplify_consts(Node* n, Node** node_ptr, Tree* t, bool* flag) {
     if (!n || !node_ptr || !(*node_ptr) || !t) return TREE_OK;
     OpType op  = n->data.op_data;
@@ -366,7 +383,7 @@ static tree_err_t simplify_sub(Node* n, Node** node_ptr, Tree* t, tree_err_t* er
 static tree_err_t simplify_node(Node** node_ptr, Tree* t, bool* is_tree_modified) {
     if (!t) return TREE_OK;
     if (!node_ptr || !*node_ptr) return TREE_OK;
-    Node* n = *node_ptr;
+    Node* n           = *node_ptr;
     *is_tree_modified = false;
 
     //tree_dump_graph_at("LAST TREE IN SIMPLIFY NODE", t, __FILE__, __LINE__, "simplify_node");
