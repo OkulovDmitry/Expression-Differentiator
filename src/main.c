@@ -48,7 +48,7 @@ int main() {
 
     tree_dump_graph_at("AFTER_DIFF", &t_first_diff, __FILE__, __LINE__, "main");
 
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < 5; i++) {
         err = tree_simplify(&t_first_diff, "ALL");
         printf("tree_simplify after diff returned: %d\n", (int)err);
         ASSERT_MSG(err == TREE_OK, tree_strerror(err));
