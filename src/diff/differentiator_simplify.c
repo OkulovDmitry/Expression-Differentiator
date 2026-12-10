@@ -298,7 +298,7 @@ static tree_err_t simplify_nested_mul(Node* n, Node** node_ptr, Tree* t, tree_er
         ERR_             = TO_CHILD_(mul2);
         if (*err) return *err;
         coeff2->data.num_data = new_coeff;
-        if (new_coeff == 0) TO_NUM_(0.0);
+        if (new_coeff == 0) return TO_NUM_(0.0);
         return TREE_OK;
     }
 
@@ -356,7 +356,7 @@ static tree_err_t extract_common_factor_sub(Node* n, Node** node_ptr, Tree* t, t
 
     if (EQUAL_(base1, base2)) {
         // coeff1 * base - coeff2 * base -> (coeff1 - coeff2) * base
-        double coeff = coeff1 + coeff2;
+        double coeff = coeff1 - coeff2;
         if (coeff == 0) return TO_NUM_(0.0);
         // делам v правым ребенком a base2 правым через перенос
         // left заменяем на число а base2 переносим в правого ребенка текущего узола
@@ -447,6 +447,7 @@ static tree_err_t simplify_div(Node* n, Node** node_ptr, Tree* t, tree_err_t* er
         SET_RIGHT_CHILD_(base);
         if (ERR_) return ERR_;
         SET_LEFT_NUM_(1.0);
+        return ERR_;
     }
     // (coeff * base) / coeff -> base
     if (u->type == OP_TYPE && OP_(u) == OP_MUL && (EQUAL_(L_(u), v) || EQUAL_(R_(u), v))) {
@@ -472,7 +473,7 @@ static tree_err_t simplify_pow(Node* n, Node** node_ptr, Tree* t, tree_err_t* er
     // 1^v -> 1
     if (is_one(u)) return TO_NUM_(1.0);
     // 0^v -> 0
-    if (is_zero(u) && !is_zero(v)) TO_NUM_(0.0);
+    if (is_zero(u) && !is_zero(v)) return TO_NUM_(0.0);
     //
 }
 
@@ -492,11 +493,15 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t, bool* is_tree_modified
     // сначала упрощаем детей
     Node* cur_left_node  = L_(n);
     Node* cur_right_node = R_(n);
-    if (L_(n) && (err = simplify_node(&(L_(n)), t, is_tree_modified)) && err) return err;
-    if (R_(n) && (err = simplify_node(&(R_(n)), t, is_tree_modified)) && err) return err;
+    bool left_mode       = false;
+    bool right_mode      = false;
+    if (L_(n) && (err = simplify_node(&(L_(n)), t, &left_mode)) && err) return err;
+    if (R_(n) && (err = simplify_node(&(R_(n)), t, &right_mode)) && err) return err;
 
-    if (cur_left_node && cur_left_node != L_(n)) *is_tree_modified = true;
-    if (cur_right_node && cur_right_node != R_(n)) *is_tree_modified = true;
+    if (cur_left_node && cur_left_node != L_(n)) left_mode = true;
+    if (cur_right_node && cur_right_node != R_(n)) right_mode = true;
+
+    *is_tree_modified = left_mode || right_mode;
 
     if (n->type != OP_TYPE) return TREE_OK;
 
