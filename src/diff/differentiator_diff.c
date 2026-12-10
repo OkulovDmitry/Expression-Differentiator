@@ -1,6 +1,8 @@
 #include "differentiator_diff.h"
+
 #include <stdbool.h>
 #include <stdlib.h>
+
 #include "differentiator_ops.h"
 #include "tree_core.h"
 #include "tree_defs.h"
@@ -12,7 +14,7 @@
 
 static Node* new_num(Tree* t, double val, tree_err_t* err) {
     Node* n = NULL;
-    *err = tree_alloc_node(t, NUM_TYPE, (NodeElem){.num_data = val}, &n);
+    *err    = tree_alloc_node(t, NUM_TYPE, (NodeElem){.num_data = val}, &n);
     CHECK_ERR();
     return n;
 }
@@ -26,7 +28,7 @@ static Node* new_op(Tree* t, OpType op, Node* left, Node* right, bool is_unary, 
     }
 
     Node* n = NULL;
-    *err = tree_alloc_node(t, OP_TYPE, (NodeElem){.op_data = op}, &n);
+    *err    = tree_alloc_node(t, OP_TYPE, (NodeElem){.op_data = op}, &n);
     if (*err != TREE_OK) {
         tree_node_destroy(left);
         tree_node_destroy(right);
@@ -34,10 +36,10 @@ static Node* new_op(Tree* t, OpType op, Node* left, Node* right, bool is_unary, 
     }
 
     if (left) {
-        n->left = left;
+        n->left    = left;
         left->head = n;
     }
-    n->right = right;
+    n->right    = right;
     right->head = n;
     return n;
 }
@@ -45,20 +47,25 @@ static Node* new_op(Tree* t, OpType op, Node* left, Node* right, bool is_unary, 
 /* ==================== DSL-макросы для построения дерева ==================== */
 /* Ожидают в области видимости: Tree* result, tree_err_t* err (и size_t var_idx для DIFF_) */
 
-#define NUM_(val)         new_num(result, (val), err)
-#define CLONE_(node)      clone_into((node), result, err)
-#define DIFF_(node)       diff_node((node), result, var_idx, err)
+#define L_(node) ((node)->left)
+#define R_(node) ((node)->right)
+#define VAL_(node) ((node)->data.num_data)
+#define OP_(node) ((node)->data.op_data)
 
-#define ADD_(lhs, rhs)    new_op(result, OP_ADD, (lhs), (rhs), false, err)
-#define SUB_(lhs, rhs)    new_op(result, OP_SUB, (lhs), (rhs), false, err)
-#define MUL_(lhs, rhs)    new_op(result, OP_MUL, (lhs), (rhs), false, err)
-#define DIV_(lhs, rhs)    new_op(result, OP_DIV, (lhs), (rhs), false, err)
-#define POW_(lhs, rhs)    new_op(result, OP_POW, (lhs), (rhs), false, err)
+#define NUM_(val) new_num(result, (val), err)
+#define CLONE_(node) clone_into((node), result, err)
+#define DIFF_(node) diff_node((node), result, var_idx, err)
 
-#define SIN_(arg)         new_op(result, OP_SIN, NULL, (arg), true, err)
-#define COS_(arg)         new_op(result, OP_COS, NULL, (arg), true, err)
-#define LN_(arg)          new_op(result, OP_LN,  NULL, (arg), true, err)
-#define NEG_(arg)         new_op(result, OP_SUB, NULL, (arg), true, err)
+#define ADD_(lhs, rhs) new_op(result, OP_ADD, (lhs), (rhs), false, err)
+#define SUB_(lhs, rhs) new_op(result, OP_SUB, (lhs), (rhs), false, err)
+#define MUL_(lhs, rhs) new_op(result, OP_MUL, (lhs), (rhs), false, err)
+#define DIV_(lhs, rhs) new_op(result, OP_DIV, (lhs), (rhs), false, err)
+#define POW_(lhs, rhs) new_op(result, OP_POW, (lhs), (rhs), false, err)
+
+#define SIN_(arg) new_op(result, OP_SIN, NULL, (arg), true, err)
+#define COS_(arg) new_op(result, OP_COS, NULL, (arg), true, err)
+#define LN_(arg) new_op(result, OP_LN, NULL, (arg), true, err)
+#define NEG_(arg) new_op(result, OP_SUB, NULL, (arg), true, err)
 
 /* ==================== Дифференцирование листьев и унарных операций ==================== */
 
@@ -86,11 +93,16 @@ static Node* diff_unary_operation(const Node* n, Tree* result, tree_err_t* err, 
     }
 
     switch (n->data.op_data) {
-        case OP_SIN: return MUL_(COS_(CLONE_(v)), DIFF_(v));
-        case OP_COS: return MUL_(NEG_(SIN_(CLONE_(v))), DIFF_(v));
-        case OP_LN:  return DIV_(DIFF_(v), CLONE_(v));
-        case OP_SUB: return NEG_(DIFF_(v));
-        case OP_ADD: return DIFF_(v);
+        case OP_SIN:
+            return MUL_(COS_(CLONE_(v)), DIFF_(v));
+        case OP_COS:
+            return MUL_(NEG_(SIN_(CLONE_(v))), DIFF_(v));
+        case OP_LN:
+            return DIV_(DIFF_(v), CLONE_(v));
+        case OP_SUB:
+            return NEG_(DIFF_(v));
+        case OP_ADD:
+            return DIFF_(v);
         default:
             *err = TREE_IO_ERROR;
             return NULL;
@@ -103,16 +115,14 @@ static Node* diff_mul(const Node* n, Tree* result, Node* u_prime, Node* v_prime,
     // d/dx[u * v] = u'*v + u*v'
     return ADD_(
         MUL_(u_prime, CLONE_(n->right)),
-        MUL_(CLONE_(n->left), v_prime)
-    );
+        MUL_(CLONE_(n->left), v_prime));
 }
 
 static Node* diff_div(const Node* n, Tree* result, Node* u_prime, Node* v_prime, tree_err_t* err) {
     // d/dx[u / v] = (u'*v - u*v') / v^2
     Node* num = SUB_(
         MUL_(u_prime, CLONE_(n->right)),
-        MUL_(CLONE_(n->left), v_prime)
-    );
+        MUL_(CLONE_(n->left), v_prime));
     Node* den = POW_(CLONE_(n->right), NUM_(2.0));
     return DIV_(num, den);
 }
@@ -140,11 +150,16 @@ static Node* diff_binary_operation(OpType op, const Node* n, Tree* result, tree_
     }
 
     switch (op) {
-        case OP_ADD: return ADD_(u_prime, v_prime);
-        case OP_SUB: return SUB_(u_prime, v_prime);
-        case OP_MUL: return diff_mul(n, result, u_prime, v_prime, err);
-        case OP_DIV: return diff_div(n, result, u_prime, v_prime, err);
-        case OP_POW: return diff_pow(n, result, u_prime, v_prime, err);
+        case OP_ADD:
+            return ADD_(u_prime, v_prime);
+        case OP_SUB:
+            return SUB_(u_prime, v_prime);
+        case OP_MUL:
+            return diff_mul(n, result, u_prime, v_prime, err);
+        case OP_DIV:
+            return diff_div(n, result, u_prime, v_prime, err);
+        case OP_POW:
+            return diff_pow(n, result, u_prime, v_prime, err);
         default:
             tree_node_destroy(u_prime);
             tree_node_destroy(v_prime);
@@ -166,7 +181,7 @@ static Node* diff_node(const Node* n, Tree* result, size_t var_idx, tree_err_t* 
         case OP_TYPE: {
             OpType op = n->data.op_data;
             if (is_unary_operation(n->left, op)) return diff_unary_operation(n, result, err, var_idx);
-            if (is_binary_operation(op))         return diff_binary_operation(op, n, result, err, var_idx);
+            if (is_binary_operation(op)) return diff_binary_operation(op, n, result, err, var_idx);
             *err = TREE_WRONG_OP_CODE;
             return NULL;
         }
@@ -195,7 +210,10 @@ tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
     tree_err_t err = init_diff_result(t, result);
     if (err != TREE_OK) return err;
 
-    result->root = diff_node(t->root, result, var_idx, &err);
+    if (t->root->type == OP_TYPE && OP_(t->root) == OP_SEQ) {
+        result->root = diff_node(R_(t->root), result, var_idx, &err);
+    } else
+        result->root = diff_node(t->root, result, var_idx, &err);
     if (err != TREE_OK) {
         tree_destroy(result);
         return err;

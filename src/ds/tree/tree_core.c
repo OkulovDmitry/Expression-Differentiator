@@ -28,7 +28,7 @@ void tree_node_destroy(Node* n) {
     if (!n) return;
     static int k = 0;
     k++;
-    printf("%i\n", k);
+    //printf("%i\n", k);
     if (k > MAX_TREE_DESTOYS) return;
     tree_node_destroy(n->left);
     tree_node_destroy(n->right);

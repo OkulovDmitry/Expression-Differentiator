@@ -147,7 +147,7 @@ static tree_err_t replace_with_num(Node** node_ptr, double val, Tree* t) {
 #define R_(node) ((node)->right)
 #define VAL_(node) ((node)->data.num_data)
 #define OP_(node) ((node)->data.op_data)
-#define IS_OP_(node) , op((node) && (node)->type == OP_TYPE && OP_(node) == op)
+#define IS_OP_(node) op((node) && (node)->type == OP_TYPE && OP_(node) == op)
 #define EQUAL_(a, b) nodes_equal((a), (b))
 // Требует err в области видимости
 #define ERR_ *err
@@ -426,7 +426,7 @@ static tree_err_t simplify_div(Node* n, Node** node_ptr, Tree* t, tree_err_t* er
             base2 = R_(v);
         } else {
             base1 = L_(u);
-            base2 = R_(v);
+            base2 = L_(v);
         }
 
         SET_LEFT_CHILD_(base1);
@@ -454,12 +454,14 @@ static tree_err_t simplify_div(Node* n, Node** node_ptr, Tree* t, tree_err_t* er
         Node* base;
 
         if (EQUAL_(L_(u), v))
-            base = u->right;
+            base = R_(u);
         else
-            base = u->left;
+            base = L_(u);
 
         return TO_CHILD_(base);
     }
+
+    return TREE_OK;
 }
 
 static tree_err_t simplify_pow(Node* n, Node** node_ptr, Tree* t, tree_err_t* err) {
@@ -475,6 +477,7 @@ static tree_err_t simplify_pow(Node* n, Node** node_ptr, Tree* t, tree_err_t* er
     // 0^v -> 0
     if (is_zero(u) && !is_zero(v)) return TO_NUM_(0.0);
     //
+    return TREE_OK;
 }
 
 /* ----- Рекурсивное упрощение поддерева ----- */
@@ -505,10 +508,11 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t, bool* is_tree_modified
 
     if (n->type != OP_TYPE) return TREE_OK;
 
+    Node* orig_n  = *node_ptr;
+    OpType orig_t = OP_(*node_ptr);
+
     // Теперь приступаем к упрощению текущего узла
     OpType op = OP_(n);
-    Node* u   = L_(n);
-    Node* v   = R_(n);
 
     // Свертка констант - если оба ребенка числа, то вычисляем, если унарная операция с числом - вычисляем
     bool simplified_consts = false;
@@ -517,23 +521,31 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t, bool* is_tree_modified
 
     switch (op) {
         case OP_ADD:
-            return simplify_add(n, node_ptr, t, &err);
+            err = simplify_add(n, node_ptr, t, &err);
+            break;
 
         case OP_MUL:
-            return simplify_mul(n, node_ptr, t, &err);
+            err = simplify_mul(n, node_ptr, t, &err);
+            break;
 
         case OP_SUB:
-            return simplify_sub(n, node_ptr, t, &err);
+            err = simplify_sub(n, node_ptr, t, &err);
+            break;
 
         case OP_DIV:
-            return simplify_div(n, node_ptr, t, &err);
+            err = simplify_div(n, node_ptr, t, &err);
+            break;
 
         case OP_POW:
-            return simplify_pow(n, node_ptr, t, &err);
+            err = simplify_pow(n, node_ptr, t, &err);
+            break;
 
         default:
             break;
     }
+
+    if (err) return err;
+    if (orig_n != (*node_ptr) || orig_t != OP_(*node_ptr)) *is_tree_modified = true;
 
     return TREE_OK;
 }
@@ -548,6 +560,9 @@ tree_err_t tree_simplify(Tree* t, const char* mode) {
         int i = 0;
         while (number_of_simplifies && i < MAX_NUMBER_OF_SIMPLIFIES) {
             simplify_node(&t->root, t, &number_of_simplifies);
+            char simplify_name[256];
+            snprintf(simplify_name, sizeof(simplify_name), "SIMPLIFY_NUMBER_%i", i + 1);
+            tree_dump_graph_at(simplify_name, t, __FILE__, __LINE__, "simplify_node");
             i++;
         }
     } else {

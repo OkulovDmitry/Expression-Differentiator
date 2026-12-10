@@ -48,13 +48,15 @@ int main() {
 
     tree_dump_graph_at("AFTER_DIFF", &t_first_diff, __FILE__, __LINE__, "main");
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 1; i++) {
         err = tree_simplify(&t_first_diff, "ALL");
         printf("tree_simplify after diff returned: %d\n", (int)err);
         ASSERT_MSG(err == TREE_OK, tree_strerror(err));
 
         tree_dump_graph_at("SIMPLIFED", &t_first_diff, __FILE__, __LINE__, "main");
     }
+
+    printf("i count this tree: %d\n", tree_count_func(&t_first_diff));
 
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Упростили производную: ");
     latex_dump_close("konspekt_kafedry_vyshmata.tex");
