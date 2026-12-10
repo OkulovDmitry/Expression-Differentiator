@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_bufer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:125</span></div>
   <div class="meta"><strong>DUMP #1</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/ORIGINAL_ortho.svg</span></div>
   <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">15</td><td class="var-name">Key of root:</td><td class="var-val">11</td><td class="var-name">Data of root:</td><td class="var-val">;</td><td class="var-name">Key of left child:</td><td class="var-val">7</td><td class="var-name">Key of right child:</td><td class="var-val">13</td></tr>
+    <tr><td class="var-name">Size:</td><td class="var-val">29</td><td class="var-name">Key of root:</td><td class="var-val">24</td><td class="var-name">Data of root:</td><td class="var-val">-</td><td class="var-name">Key of left child:</td><td class="var-val">16</td><td class="var-name">Key of right child:</td><td class="var-val">26</td></tr>
   </table>
   <div class="graph-container">
     <img src="../svg/ORIGINAL_ortho.svg" alt="List State">
@@ -165,22 +165,42 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="meta">Tree <span class="meta-func">t</span> created in <span class="meta-func">tree_load_to_bufer()</span> at <span class="meta-file">src/ds/tree/tree_ops.c:125</span></div>
   <div class="meta"><strong>DUMP #2</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/ORIGINAL_AFTER_SIMPLIFY_ortho.svg</span></div>
   <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">15</td><td class="var-name">Key of root:</td><td class="var-val">11</td><td class="var-name">Data of root:</td><td class="var-val">;</td><td class="var-name">Key of left child:</td><td class="var-val">7</td><td class="var-name">Key of right child:</td><td class="var-val">13</td></tr>
+    <tr><td class="var-name">Size:</td><td class="var-val">29</td><td class="var-name">Key of root:</td><td class="var-val">24</td><td class="var-name">Data of root:</td><td class="var-val">-</td><td class="var-name">Key of left child:</td><td class="var-val">16</td><td class="var-name">Key of right child:</td><td class="var-val">26</td></tr>
   </table>
   <div class="graph-container">
     <img src="../svg/ORIGINAL_AFTER_SIMPLIFY_ortho.svg" alt="List State">
   </div>
 </div>
 <div class="dump-card">
-  <div class="meta">Dump called from <span class="meta-func">tree_dump_hook()</span> at <span class="meta-file">src/ds/tree/tree_dump.c:266</span></div>
-  <div class="meta">Tree <span class="meta-func">?</span> created in <span class="meta-func">?()</span> at <span class="meta-file">?:0</span></div>
-  <div class="error"><b>ASSERT FAILED</b> at src/main.c:43 in main()<br>condition: <code>err == TREE_OK</code></div>
-  <div class="meta"><strong>DUMP #3</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/stderr_ortho.svg</span></div>
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:49</span></div>
+  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">init_diff_result()</span> at <span class="meta-file">src/diff/differentiator_diff.c:221</span></div>
+  <div class="meta"><strong>DUMP #3</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/AFTER_DIFF_ortho.svg</span></div>
   <table class="stats-table">
-    <tr><td class="var-name">Size:</td><td class="var-val">0 (Empty tree)</td>
-</tr>
+    <tr><td class="var-name">Size:</td><td class="var-val">170</td><td class="var-name">Key of root:</td><td class="var-val">150</td><td class="var-name">Data of root:</td><td class="var-val">-</td><td class="var-name">Key of left child:</td><td class="var-val">140</td><td class="var-name">Key of right child:</td><td class="var-val">155</td></tr>
   </table>
   <div class="graph-container">
-    <img src="../svg/stderr_ortho.svg" alt="List State">
+    <img src="../svg/AFTER_DIFF_ortho.svg" alt="List State">
+  </div>
+</div>
+<div class="dump-card">
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:56</span></div>
+  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">init_diff_result()</span> at <span class="meta-file">src/diff/differentiator_diff.c:221</span></div>
+  <div class="meta"><strong>DUMP #4</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/SIMPLIFED_ortho.svg</span></div>
+  <table class="stats-table">
+    <tr><td class="var-name">Size:</td><td class="var-val">122</td><td class="var-name">Key of root:</td><td class="var-val">106</td><td class="var-name">Data of root:</td><td class="var-val">-</td><td class="var-name">Key of left child:</td><td class="var-val">96</td><td class="var-name">Key of right child:</td><td class="var-val">111</td></tr>
+  </table>
+  <div class="graph-container">
+    <img src="../svg/SIMPLIFED_ortho.svg" alt="List State">
+  </div>
+</div>
+<div class="dump-card">
+  <div class="meta">Dump called from <span class="meta-func">main()</span> at <span class="meta-file">src/main.c:62</span></div>
+  <div class="meta">Tree <span class="meta-func">result</span> created in <span class="meta-func">init_diff_result()</span> at <span class="meta-file">src/diff/differentiator_diff.c:221</span></div>
+  <div class="meta"><strong>DUMP #5</strong> | Mode: <span class="meta-func">ARCS</span> | File: <span class="meta-file">./logs/svg/DERIVATIVE_ortho.svg</span></div>
+  <table class="stats-table">
+    <tr><td class="var-name">Size:</td><td class="var-val">122</td><td class="var-name">Key of root:</td><td class="var-val">106</td><td class="var-name">Data of root:</td><td class="var-val">-</td><td class="var-name">Key of left child:</td><td class="var-val">96</td><td class="var-name">Key of right child:</td><td class="var-val">111</td></tr>
+  </table>
+  <div class="graph-container">
+    <img src="../svg/DERIVATIVE_ortho.svg" alt="List State">
   </div>
 </div>
