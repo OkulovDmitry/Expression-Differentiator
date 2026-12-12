@@ -19,7 +19,7 @@ digraph tree {
   cell8 [style="invis", width=1];
   cell9 [style="invis", width=1];
   cell10 [style="invis", width=1];
-  cell11 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 2[0]\n\n5
+  cell11 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 2[0]\n\n-3
 \ntype: num(5)\nhead: 1\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
   cell12 [style="invis", width=1];
   cell13 [style="invis", width=1];

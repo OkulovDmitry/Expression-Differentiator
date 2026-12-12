@@ -172,7 +172,7 @@
 <title>cell11</title>
 <path fill="#2f5d8a" stroke="#6ca6e0" stroke-width="3" d="M1726.83,-1336.28C1726.83,-1336.28 1304.43,-1336.28 1304.43,-1336.28 1298.43,-1336.28 1292.43,-1330.28 1292.43,-1324.28 1292.43,-1324.28 1292.43,-1065.78 1292.43,-1065.78 1292.43,-1059.78 1298.43,-1053.78 1304.43,-1053.78 1304.43,-1053.78 1726.83,-1053.78 1726.83,-1053.78 1732.83,-1053.78 1738.83,-1059.78 1738.83,-1065.78 1738.83,-1065.78 1738.83,-1324.28 1738.83,-1324.28 1738.83,-1330.28 1732.83,-1336.28 1726.83,-1336.28"/>
 <text xml:space="preserve" text-anchor="middle" x="1515.63" y="-1303.78" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">key: 2[0]</text>
-<text xml:space="preserve" text-anchor="middle" x="1515.63" y="-1234.03" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">5</text>
+<text xml:space="preserve" text-anchor="middle" x="1515.63" y="-1234.03" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">&#45;3</text>
 <text xml:space="preserve" text-anchor="middle" x="1515.63" y="-1164.28" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">type: num(5)</text>
 <text xml:space="preserve" text-anchor="middle" x="1515.63" y="-1130.53" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">head: 1</text>
 <text xml:space="preserve" text-anchor="middle" x="1515.63" y="-1096.78" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">left_child: NO_LEFT_CHILD</text>

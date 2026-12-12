@@ -30,6 +30,7 @@ typedef enum {
     TREE_VAR_TABLE_NOT_FOUND      = 112,  //
     TREE_VARS_CORRYPTED           = 113,  //
     TREE_BUFER_CORRYPTED          = 114,  //
+    TREE_MISSING_VAR_IN_DIFF      = 115,
     // ошибки чтения файла 200+
     DOUBLE_QUOTE_MISSING               = 200,  //
     NILL_MISSING                       = 201,  //

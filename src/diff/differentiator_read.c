@@ -296,6 +296,66 @@ static Node* parse_factor(Parser* p) {
         }
         word[len] = '\0';
 
+        if (is_diff_command(word)) {
+            skip_ws(p);
+            if (*p->pos != '(') {
+                p->err = TREE_CORRYPTED;
+                return NULL;
+            }
+            p->pos++;  // пропуск '('
+
+            Node* expr = parse_expr(p);  // так можно напистаь просто f или же все выражение там пр-р: sin(x^2y) + ln(m) - он скушает это как аргумен функции
+            if (!expr) return NULL;
+
+            skip_ws(p);
+            if (*p->pos != ',') {
+                p->err = TREE_CORRYPTED;
+                return NULL;
+            }
+            p->pos++;
+
+            skip_ws(p);
+            if (!(isalpha((unsigned char)*p->pos) || *p->pos == '_')) {
+                p->err = TREE_CORRYPTED;
+                tree_node_destroy(expr);
+                return NULL;
+            }
+
+            char var_name[MAX_VAR_LEN];
+            size_t len = 0;
+            while (isalnum((unsigned char)*p->pos) || *p->pos == '_') {
+                if (len + 1 >= MAX_VAR_LEN) {
+                    p->err = TREE_VAR_WRONG_FORMAT;
+                    return NULL;
+                }
+                var_name[len++] = *p->pos++;
+            }
+            var_name[len] = '\0';
+
+            skip_ws(p);
+
+            if (*p->pos != ')') {
+                p->err = TREE_CORRYPTED;
+                return NULL;
+            }
+            p->pos++;
+
+            size_t var_idx = 0;
+            p->err = var_get_or_add(p->tree->var_table, var_name, &var_idx);
+            if (p->err != TREE_OK) {
+                tree_node_destroy(expr);
+                return NULL;
+            }
+
+            Node* var_node = create_new_node(p, VAR_TYPE, (NodeElem){.var_data = var_idx}, NULL, NULL);
+            if (!var_node) {
+                tree_node_destroy(expr);
+                return NULL;
+            }
+
+            return create_new_node(p, OP_TYPE, (NodeElem){.op_data = OP_DIFF}, expr, var_node);
+        }
+
         OpType op;
         if (find_unary_func(word, &op)) {  // перед нами функция
             skip_ws(p);

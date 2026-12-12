@@ -61,11 +61,27 @@ bool is_mul(const Node* n) {
 }
 
 bool is_unary_operation(const Node* u, int op) {
-    if (op == OP_COS || op == OP_SIN || op == OP_COS || op == OP_LN || (u == NULL && (op == OP_SUB || op == OP_ADD))) return true;
+    if (op == OP_COS || op == OP_SIN || op == OP_LN || (u == NULL && (op == OP_SUB || op == OP_ADD))) return true;
     return false;
 }
 
 bool is_binary_operation(int op) {
     if (op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV || op == OP_POW) return true;
+    return false;
+}
+
+void unwrap_last_stmt(Node** root) {
+    if (!root || !(*root)) return;
+
+    //printf("%i\n", root->data.op_data);
+
+    while ((*root)->type == OP_TYPE && (*root)->data.op_data == OP_SEQ)
+        if ((*root)->right) *root = (*root)->right;
+
+    //printf("%i\n", root->data.op_data);
+}
+
+bool is_diff_command(const char* word) {
+    if (!strcmp(word, "diff")) return true;
     return false;
 }

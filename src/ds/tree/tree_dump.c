@@ -118,6 +118,12 @@ static void latex_dump_node(FILE* o, const Node* n, int min_prior, size_t* budge
     }
     (*budget)--;
 
+    if (n->type == OP_TYPE && n->data.op_data == OP_SEQ) {
+        latex_dump_node(o, n->left, 0, budget, table);
+        fprintf(o, "\n");
+        latex_dump_node(o, n->right, 0, budget, table);
+    }
+
     /* листья - переменные и константы */
     if (n->type == NUM_TYPE || n->type == VAR_TYPE) {
         if (n->type == NUM_TYPE && n->data.num_data < 0 && min_prior > 0) {

@@ -15,7 +15,8 @@ const OpInfo op_info[NUMBER_OF_OPERATIONS] = {
     {.operation_ord = "ln", .operation_tex = "\\ln", .priority = 4, .min_children = 1, .max_children = 1},
     {.operation_ord = "^", .operation_tex = "^", .priority = 3, .min_children = 2, .max_children = 2},
     {.operation_ord = "=", .operation_tex = "=", .priority = 1, .min_children = 2, .max_children = 2},
-    {.operation_ord = ";", .operation_tex = ";", .priority = 1, .min_children = 1, .max_children = 2},
+    {.operation_ord = ";", .operation_tex = ";", .priority = 0, .min_children = 1, .max_children = 2},
+    {.operation_ord = "diff", .operation_tex = "diff", .priority = 4, .min_children = 2, .max_children = 2},
 };
 
 const ConstInfo consts_info[NUMBER_OF_CONSTS] = {

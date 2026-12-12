@@ -9,7 +9,7 @@ digraph tree {
 \ntype: op(7)\nhead: 7\nleft_child: 1\nright_child: 5"];
   cell2 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 1[2]\n\n=
 \ntype: op(7)\nhead: 3\nleft_child: 0\nright_child: 2"];
-  cell3 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 0[0]\n\nx: 5.000000
+  cell3 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 0[0]\n\nx: -3.000000
 \ntype: var(6)\nhead: 1\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
   cell4 [style="invis", width=1];
   cell5 [style="invis", width=1];
@@ -17,7 +17,7 @@ digraph tree {
   cell7 [style="invis", width=1];
   cell8 [style="invis", width=1];
   cell9 [style="invis", width=1];
-  cell10 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 2[0]\n\n5
+  cell10 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 2[0]\n\n-3
 \ntype: num(5)\nhead: 1\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
   cell11 [style="invis", width=1];
   cell12 [style="invis", width=1];
@@ -49,7 +49,7 @@ digraph tree {
 \ntype: op(7)\nhead: 13\nleft_child: 9\nright_child: 12"];
   cell34 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 9[2]\n\n^
 \ntype: op(7)\nhead: 11\nleft_child: 8\nright_child: 10"];
-  cell35 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 8[0]\n\nx: 5.000000
+  cell35 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 8[0]\n\nx: -3.000000
 \ntype: var(6)\nhead: 9\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
   cell36 [style="invis", width=1];
   cell37 [style="invis", width=1];

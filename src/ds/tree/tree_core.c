@@ -51,6 +51,7 @@ void fill_vartable_poison(VarTable* table, size_t from) {
     for (size_t i = from; i < table->capacity; i++) {
         snprintf((table->vars[i]).name, (size_t)(MAX_VAR_LEN), "POISON%u", (unsigned int)i);
         (table->vars[i]).value = VAR_POISON;
+        (table->vars[i]).expr = NULL;
     }
 }
 

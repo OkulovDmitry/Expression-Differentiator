@@ -1,72 +1,123 @@
 #include "differentiator.h"
 
+int check_bufer(void);
+void clear_bufer(void);
+tree_err_t database_choose(Tree* t, char* name);
+void turn_on(const Tree* t, const char* tex_name);
+void tex_name_choose(Tree* t, char* name);
+
 int main() {
+    printf("Select an input file for Differentiator: \n");
     tree_log_init();
 
     Tree t = {0};
     assert_set_hook(tree_dump_hook, &t);  // любой упавший ассерт сбросит дерево в лог
-    tree_err_t err = TREE_INIT(&t);
+
+    char database_name[256] = "POISON";
+    tree_err_t err          = database_choose(&t, database_name);
     ASSERT_MSG(err == TREE_OK, tree_strerror(err));
-
-    err = diff_read(&t, "Differentiator_database/first_expr.txt");
-    printf("diff_read returned: %d\n", (int)err);
-    ASSERT_MSG(err == TREE_OK, tree_strerror(err));
-
-    infix_tree_dump("stdout", &t);
-    fprintf(stdout, "\n");
-
-    latex_dump_init("konspekt_kafedry_vyshmata.tex");
-    latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Выражение которое нужно упростить: ");
 
     tree_dump_graph_at("ORIGINAL", &t, __FILE__, __LINE__, "main");
 
-    err = tree_simplify(&t, "ALL");
-    printf("tree_simplify after diff read: %d\n", (int)err);
-    //ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+    printf("Enter the filename for the TeX file with detailed differentiator steps: ");
+    fflush(stdout);
 
-    latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Упрощенное выражение - введенное пользователем: ");
+    char* tex_name;
+    tex_name_choose(&t, tex_name);
 
-    tree_dump_graph_at("ORIGINAL_AFTER_SIMPLIFY", &t, __FILE__, __LINE__, "main");
+    printf(
+        "Differentiator in progress. Upon completion, a PDF report detailing "
+        "step-by-step differentiation and simplification and an HTML page "
+        "with the ASTs generated at each stage will be produced.");
+    fflush(stdout);
 
-    Tree t_first_diff = {0};
-    err               = TREE_INIT(&t_first_diff);
-    ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+    time_t before_diff_start = time(NULL);
+    diff_and_eval(&t);
+    time_t after_diff_end = time(NULL);
 
-    assert_set_hook(tree_dump_hook, &t_first_diff);
+    double diff_time = difftime(after_diff_end, before_diff_start);
 
-    Node* consts_values = t.root;
+    if (diff_time < 5)
+        sleep(2);
 
-    //printf("I wanf to \n");
+    printf("\r\033[2K");
+    fflush(stdout);
 
-    err = tree_diff(&t, 0, &t_first_diff);
-    printf("tree_diff returned: %d\n", (int)err);
-    ASSERT_MSG(err == TREE_OK, tree_strerror(err));
-
-    t_first_diff.root->left = consts_values;
-
-    //printf("I was here\n");
-
-    //system("start chrome http://localhost:8000/logs/html/log.html");
-
-    latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Взяли производную, но не упростили:");
-
-    tree_dump_graph_at("AFTER_DIFF", &t_first_diff, __FILE__, __LINE__, "main");
-
-    for (int i = 0; i < 1; i++) {
-        err = tree_simplify(&t_first_diff, "ALL");
-        printf("tree_simplify after diff returned: %d\n", (int)err);
-        ASSERT_MSG(err == TREE_OK, tree_strerror(err));
-
-        tree_dump_graph_at("SIMPLIFED", &t_first_diff, __FILE__, __LINE__, "main");
-    }
-
-    printf("i count this tree: %g\n", tree_count_func(&t_first_diff));
-
-    latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Упростили производную: ");
-    latex_dump_close("konspekt_kafedry_vyshmata.tex");
-
-    tree_dump_graph_at("DERIVATIVE", &t_first_diff, __FILE__, __LINE__, "main");
-    printf_nodes_info(t_first_diff.root, t.var_table);
+    printf("File generated in %.0f s. AI can make mistakes. Check important info.\n", diff_time);
+    fflush(stdout);
 
     system("start chrome http://localhost:8000/logs/html/log.html");
+}
+
+int check_buffer(void) {
+    int buffer = getchar();
+    if (buffer == '\n' || buffer == EOF) {
+        return false;
+    }
+
+    return true;
+}
+
+void clear_bufer(void) {
+    int buffer = 0;
+    while ((buffer = getchar()) != '\n' && buffer != EOF);
+}
+
+tree_err_t database_choose(Tree* t, char* name) {
+    ASSERT_MSG(t != NULL, tree_strerror(TREE_NULL_PTR));
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+
+    scanf("%255s", name);
+    FILE* database = fopen(name, "r");
+
+    if (!database) {
+        printf("This input file does not exist.\n");
+        printf("Try again: \n");
+        clear_bufer();
+        return database_choose(t, name);
+    } else {
+        fclose(database);
+        tree_err_t err = TREE_INIT(&t);
+        printf("Selection in progress...");
+        fflush(stdout);
+        ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+
+        err = diff_read(&t, name);
+
+        printf("\r\033[2K");
+        fflush(stdout);
+        printf("read information returned: %d\n", (int)err);
+        ASSERT_MSG(err == TREE_OK && t->root != NULL, tree_strerror(err));
+
+        return err;
+    }
+}
+
+bool tex_name_ok(const char* name) {
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+
+    if (!(isalpha((unsigned char)name[0])) && name[0] != '_') return false;
+    for (const char* p = name; *p; p++)
+        if (!(isalnum((unsigned char)*p)) && *p != '_') return false;
+
+    return true;
+}
+
+void tex_name_choose(Tree* t, char* name) {
+    ASSERT_MSG(t != NULL, tree_strerror(TREE_NULL_PTR));
+    ASSERT_MSG(name != NULL, tree_strerror(NULL_PTR));
+
+    scanf("%255s", name);
+
+    if (!tex_name_ok(name)) {
+        printf("This input file does not exist.\n");
+        printf("Try again: \n");
+        clear_bufer();
+        return tex_name_choose(t, name);
+    }
+}
+
+void turn_on(const Tree* t, const char* tex_name) {
+    latex_dump_init(tex_name);
+    latex_tree_dump(tex_name, &t, "Данные для дифференцирования и подсчета производных функций в точках: ");
 }

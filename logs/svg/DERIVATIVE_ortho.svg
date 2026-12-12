@@ -108,7 +108,7 @@
 <title>cell3</title>
 <ellipse fill="#1a3636" stroke="#2dd48f" stroke-width="3" cx="296.63" cy="-1195.03" rx="296.63" ry="199.76"/>
 <text xml:space="preserve" text-anchor="middle" x="296.63" y="-1303.78" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">key: 0[0]</text>
-<text xml:space="preserve" text-anchor="middle" x="296.63" y="-1234.03" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">x: 5.000000</text>
+<text xml:space="preserve" text-anchor="middle" x="296.63" y="-1234.03" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">x: &#45;3.000000</text>
 <text xml:space="preserve" text-anchor="middle" x="296.63" y="-1164.28" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">type: var(6)</text>
 <text xml:space="preserve" text-anchor="middle" x="296.63" y="-1130.53" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">head: 1</text>
 <text xml:space="preserve" text-anchor="middle" x="296.63" y="-1096.78" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">left_child: NO_LEFT_CHILD</text>
@@ -131,7 +131,7 @@
 <title>cell10</title>
 <path fill="#2f5d8a" stroke="#6ca6e0" stroke-width="3" d="M1711.83,-1336.28C1711.83,-1336.28 1289.43,-1336.28 1289.43,-1336.28 1283.43,-1336.28 1277.43,-1330.28 1277.43,-1324.28 1277.43,-1324.28 1277.43,-1065.78 1277.43,-1065.78 1277.43,-1059.78 1283.43,-1053.78 1289.43,-1053.78 1289.43,-1053.78 1711.83,-1053.78 1711.83,-1053.78 1717.83,-1053.78 1723.83,-1059.78 1723.83,-1065.78 1723.83,-1065.78 1723.83,-1324.28 1723.83,-1324.28 1723.83,-1330.28 1717.83,-1336.28 1711.83,-1336.28"/>
 <text xml:space="preserve" text-anchor="middle" x="1500.63" y="-1303.78" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">key: 2[0]</text>
-<text xml:space="preserve" text-anchor="middle" x="1500.63" y="-1234.03" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">5</text>
+<text xml:space="preserve" text-anchor="middle" x="1500.63" y="-1234.03" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">&#45;3</text>
 <text xml:space="preserve" text-anchor="middle" x="1500.63" y="-1164.28" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">type: num(5)</text>
 <text xml:space="preserve" text-anchor="middle" x="1500.63" y="-1130.53" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">head: 1</text>
 <text xml:space="preserve" text-anchor="middle" x="1500.63" y="-1096.78" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">left_child: NO_LEFT_CHILD</text>
@@ -296,7 +296,7 @@
 <title>cell35</title>
 <ellipse fill="#1a3636" stroke="#2dd48f" stroke-width="3" cx="3942.63" cy="-487.76" rx="296.63" ry="199.76"/>
 <text xml:space="preserve" text-anchor="middle" x="3942.63" y="-596.51" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">key: 8[0]</text>
-<text xml:space="preserve" text-anchor="middle" x="3942.63" y="-526.76" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">x: 5.000000</text>
+<text xml:space="preserve" text-anchor="middle" x="3942.63" y="-526.76" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">x: &#45;3.000000</text>
 <text xml:space="preserve" text-anchor="middle" x="3942.63" y="-457.01" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">type: var(6)</text>
 <text xml:space="preserve" text-anchor="middle" x="3942.63" y="-423.26" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">head: 9</text>
 <text xml:space="preserve" text-anchor="middle" x="3942.63" y="-389.51" font-family="Times New Roman,serif" font-size="30.00" fill="#e6edf3">left_child: NO_LEFT_CHILD</text>

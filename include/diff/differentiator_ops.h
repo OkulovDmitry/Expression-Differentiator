@@ -12,3 +12,5 @@ bool is_num(const Node* n);
 bool is_mul(const Node* n);
 bool is_unary_operation(const Node* u, int op);
 bool is_binary_operation(int op);
+void unwrap_last_stmt(Node** root);
+bool is_diff_command(const char* word);

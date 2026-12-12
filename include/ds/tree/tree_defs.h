@@ -57,6 +57,7 @@ typedef enum {
 typedef struct {
     char name[MAX_VAR_LEN];  // единый буфер всех строк дерева
     double value;            // в будущем для построения графиков и вычисления производной в точке
+    Node* expr;              // если переменная это функция (типа f = sin(x) + ln(y^2)), то expr хранит указатель на дерево с самой функцией
 } Variable;
 
 typedef struct VarTable {
@@ -66,16 +67,17 @@ typedef struct VarTable {
 } VarTable;
 
 typedef enum {
-    OP_ADD = 0,
-    OP_SUB = 1,
-    OP_MUL = 2,
-    OP_DIV = 3,
-    OP_SIN = 4,
-    OP_COS = 5,
-    OP_LN  = 6,
-    OP_POW = 7,
-    OP_ASS = 8,
-    OP_SEQ = 9,
+    OP_ADD  = 0,
+    OP_SUB  = 1,
+    OP_MUL  = 2,
+    OP_DIV  = 3,
+    OP_SIN  = 4,
+    OP_COS  = 5,
+    OP_LN   = 6,
+    OP_POW  = 7,
+    OP_ASS  = 8,
+    OP_SEQ  = 9,
+    OP_DIFF = 10,
     NUMBER_OF_OPERATIONS,
 } OpType;
 
