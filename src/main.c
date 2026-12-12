@@ -24,10 +24,6 @@ int main() {
     printf("tree_simplify after diff read: %d\n", (int)err);
     //ASSERT_MSG(err == TREE_OK, tree_strerror(err));
 
-    err = tree_simplify(&t, "ALL");
-    printf("tree_simplify after diff read: %d\n", (int)err);
-    //ASSERT_MSG(err == TREE_OK, tree_strerror(err));
-
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t, "Упрощенное выражение - введенное пользователем: ");
 
     tree_dump_graph_at("ORIGINAL_AFTER_SIMPLIFY", &t, __FILE__, __LINE__, "main");
@@ -38,9 +34,17 @@ int main() {
 
     assert_set_hook(tree_dump_hook, &t_first_diff);
 
+    Node* consts_values = t.root;
+
+    //printf("I wanf to \n");
+
     err = tree_diff(&t, 0, &t_first_diff);
     printf("tree_diff returned: %d\n", (int)err);
     ASSERT_MSG(err == TREE_OK, tree_strerror(err));
+
+    t_first_diff.root->left = consts_values;
+
+    //printf("I was here\n");
 
     //system("start chrome http://localhost:8000/logs/html/log.html");
 
@@ -56,16 +60,13 @@ int main() {
         tree_dump_graph_at("SIMPLIFED", &t_first_diff, __FILE__, __LINE__, "main");
     }
 
-    printf("i count this tree: %d\n", tree_count_func(&t_first_diff));
+    printf("i count this tree: %g\n", tree_count_func(&t_first_diff));
 
     latex_tree_dump("konspekt_kafedry_vyshmata.tex", &t_first_diff, "Упростили производную: ");
     latex_dump_close("konspekt_kafedry_vyshmata.tex");
 
     tree_dump_graph_at("DERIVATIVE", &t_first_diff, __FILE__, __LINE__, "main");
     printf_nodes_info(t_first_diff.root, t.var_table);
-
-    tree_destroy(&t);
-    tree_destroy(&t_first_diff);
 
     system("start chrome http://localhost:8000/logs/html/log.html");
 }
