@@ -220,7 +220,10 @@ tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
     if (diff_root->type == OP_TYPE && diff_root->data.op_data == OP_DIFF) {
         Node* var = R_(diff_root);
         Node* expr = L_(diff_root);
-        if (var->type != VAR_TYPE) return 
+        if (var->type != VAR_TYPE) {
+            return TREE_CORRYPTED;
+            tree_destroy(result);
+        }
         var_idx = var->data.var_data;
 
         if (expr->type == VAR_TYPE && t->var_table->vars[expr->data.var_data].expr != NULL) {

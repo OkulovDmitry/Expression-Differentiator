@@ -22,7 +22,7 @@ int main() {
     printf("Enter the filename for the TeX file with detailed differentiator steps: ");
     fflush(stdout);
 
-    char* tex_name;
+    char tex_name[256] = {0};
     tex_name_choose(&t, tex_name);
 
     printf(
@@ -32,7 +32,7 @@ int main() {
     fflush(stdout);
 
     time_t before_diff_start = time(NULL);
-    diff_and_eval(&t);
+    diff_and_eval(&t, tex_name);
     time_t after_diff_end = time(NULL);
 
     double diff_time = difftime(after_diff_end, before_diff_start);

@@ -6,6 +6,7 @@
 #include "tree_defs.h"
 #include "tree_ops.h"
 
+
 int get_priority(const Node* n) {
     return op_info[n->data.op_data].priority;
 }

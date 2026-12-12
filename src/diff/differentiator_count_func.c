@@ -26,45 +26,6 @@ typedef struct Counter {
     bool can_count;
 } Counter;
 
-static tree_err_t eval_stmt(Node** node_ptr, Counter* p) {
-    if (!(node_ptr) || !(*node_ptr) || (p->err)) return TREE_OK;
-
-    //print_data(stdout, *node_ptr, p->tree->var_table);
-    //printf("\n");
-
-    Node* n = *node_ptr;
-    Node* u = L_(n);
-    Node* v = R_(n);
-    if (n->type == OP_TYPE && n->data.op_data == OP_SEQ) {
-        eval_stmt(&(u), p);
-        eval_stmt(&(v), p);
-    } else if (n->type == OP_TYPE && n->data.op_data == OP_ASS) {
-        if (!u || !v) {
-            p->can_count = false;
-            return TREE_CORRYPTED;
-        }
-
-        if (u->type != VAR_TYPE) {
-            p->can_count = false;
-            return TREE_CORRYPTED;
-        }
-
-        Counter p_ass;
-        p_ass.can_count = true;
-        p_ass.err       = TREE_OK;
-        p_ass.tree      = p->tree;
-        VAR_(u)         = count_node(&p_ass, &v, &(VAR_(u)));
-        VAR_EXPR_(u)    = v;
-
-        if (p_ass.can_count == false) p->can_count = false;
-
-    } else if (n->type == OP_TYPE && n->data.op_data == OP_DIFF) {
-        if ()
-
-            tree_diff(p->tree, );
-    }
-}
-
 static double count_binary(OpType op, double a, double b) {
     switch (op) {
         case OP_ADD:
@@ -101,46 +62,132 @@ static double count_unary(OpType op, double a) {
     }
 }
 
-static tree_err_t count_node(Counter* p, Node** cur_node, double* count) {
-    if (!p || !(cur_node) || !(*cur_node)) return TREE_OK;
-    Node* n = *cur_node;
+static tree_err_t count_node(Counter* p, Node* n, double* count) {
+    if (!n || !p || !count) return TREE_OK;
+    if (p->err != TREE_OK) return p->err;
 
-    Node* u = L_(n);
-    Node* v = R_(n);
+    if (n->type == NUM_TYPE) {
+        *count = VAL_(n);
+        return TREE_OK;
+    }
 
-    double left_val  = 0;
-    double right_val = 0;
-
-    count_node(p, &u, &left_val);
-    count_node(p, &v, &right_val);
-
-    //printf("cur node: %i\n", (*cur_node)->key);
-    //printf("cur values:%g, %g\n", left_val, right_val);
-
-    if (n->type != OP_TYPE) {
-        switch (n->type) {
-            case NUM_TYPE:
-                printf("I THINK IT IS NUM: %g\n", n->data.num_data);
-                *count = VAL_(n);
-                return TREE_OK;
-            case VAR_TYPE:
-                *count = VAR_(n);
-                return TREE_OK;
-            default:
-                //printf("second zero\n");
-                return TREE_CORRYPTED;
+    if (n->type == VAR_TYPE) {
+        if (isnan(VAR_(n))) {
+            p->can_count = false;
+            return TREE_OK;
         }
-    } else {
-        if (is_unary_operation(u, OP_(n))) {
+        *count = VAR_(n);
+        return TREE_OK;
+    }
+
+    if (n->type == OP_TYPE) {
+        double left_val  = 0;
+        double right_val = 0;
+        if (L_(n)) {
+            p->err = count_node(p, L_(n), &left_val);
+            if (p->err || !p->can_count) return p->err;
+        }
+        if (R_(n)) {
+            p->err = count_node(p, R_(n), &right_val);
+            if (p->err || !p->can_count) return p->err;
+        }
+
+        if (is_unary_operation(L_(n), OP_(n))) {
             *count = count_unary(OP_(n), right_val);
             return TREE_OK;
         } else if (is_binary_operation(OP_(n))) {
+            if (OP_(n) == OP_DIV && fabs(right_val) < 1e-12) {
+                p->can_count = false;
+                return TREE_OK;
+            }
             *count = count_binary(OP_(n), left_val, right_val);
             return TREE_OK;
         }
-        //printf("first xero\n");
-        return TREE_CORRYPTED;
     }
+
+    return TREE_CORRYPTED;
+}
+
+static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
+    if (!(node_ptr) || !(*node_ptr) || (p->err)) return TREE_OK;
+
+    //print_data(stdout, *node_ptr, p->tree->var_table);
+    //printf("\n");
+
+    Node* n = *node_ptr;
+    Node* u = L_(n);
+    Node* v = R_(n);
+    if (n->type == OP_TYPE && n->data.op_data == OP_SEQ) {
+        p->err = eval_stmt(&(u), p);
+        eval_stmt(&(v), p, tex_name);
+        if (p->err) return p->err;
+        return eval_stmt(&(u), p, tex_name);
+    }
+
+    if (n->type == OP_TYPE && n->data.op_data == OP_ASS) {
+        Node* var_node  = u;
+        Node* expr_node = v;
+
+        if (!var_node || !expr_node) {
+            p->can_count = false;
+            return TREE_CORRYPTED;
+        }
+
+        // если справа '=' стоит diff нужно вычислить производную
+        if (expr_node->type == OP_TYPE && OP_(expr_node) == OP_DIFF) {
+            p->err = eval_stmt(&R_(n), p, tex_name);
+            if (p->err) return p->err;
+            expr_node = R_(n);
+        }
+
+        VAR_EXPR_(var_node) = expr_node;
+
+        double val = 0;
+        Counter p_ass = { . tree = p->tree, .err = TREE_OK, .can_count = true};
+        p->err = count_node(&p_ass, expr_node, &val);
+
+        if (p_ass.can_count && p->err == TREE_OK) {
+            VAR_(var_node) = val;
+        }
+        return p->err
+
+    }
+    
+    if (n->type == OP_TYPE && n->data.op_data == OP_DIFF) {
+        Node* expr = u;
+        Node* var = v;
+
+        if (!expr || !var || var->type != VAR_TYPE) {
+            p->can_count = false;
+            return TREE_CORRYPTED;
+        }
+
+        Tree temp_in = *p->tree;
+        temp_in.root = n;
+
+        Tree diff_res = {0};
+        p->err = tree_diff(&temp_in, var->data.var_data, &diff_res);
+        if (p->err != TREE_OK) return p->err;
+        latex_tree_dump(tex_name, &diff_res, "randow_phrase");
+
+        p->err = tree_simplify(&diff_res, "ALL", tex_name);
+        if (p->err != TREE_OK) {
+            tree_destroy(&diff_res);
+            return p->err;
+        }
+
+        Node* new_subtree = clone_into(diff_res.root, p->tree, &p->err);
+        tree_destroy(&diff_res);
+        if (p->err != TREE_OK) return p->err;
+
+        new_subtree->head = n->head;
+        tree_node_destroy(n);
+        *node_ptr = new_subtree;
+
+        return TREE_OK;
+    }
+
+    return TREE_OK;
 }
 
 void fail_generation(Tree* t, const char* func_name) {
