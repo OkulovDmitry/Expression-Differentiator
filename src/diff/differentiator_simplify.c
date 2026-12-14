@@ -550,7 +550,7 @@ static tree_err_t simplify_node(Node** node_ptr, Tree* t, bool* is_tree_modified
     return TREE_OK;
 }
 
-tree_err_t tree_simplify(Tree* t, const char* mode) {
+tree_err_t tree_simplify(Tree* t, const char* mode, const char* tex_name) {
     if (!t || !t->root) return TREE_OK;
 
     bool number_of_simplifies = true;
@@ -559,10 +559,20 @@ tree_err_t tree_simplify(Tree* t, const char* mode) {
     if (mode && !strcmp(mode, "ALL")) {
         int i = 0;
         while (number_of_simplifies && i < MAX_NUMBER_OF_SIMPLIFIES) {
-            simplify_node(&t->root, t, &number_of_simplifies);
-            char simplify_name[256];
-            snprintf(simplify_name, sizeof(simplify_name), "SIMPLIFY_NUMBER_%i", i + 1);
-            tree_dump_graph_at(simplify_name, t, __FILE__, __LINE__, "simplify_node");
+            err = simplify_node(&t->root, t, &number_of_simplifies);
+            if (err != TREE_OK) return err;
+            if (number_of_simplifies) {
+                char simplify_name[256];
+                snprintf(simplify_name, sizeof(simplify_name), "SIMPLIFY_NUMBER_%i", i + 1);
+                tree_dump_graph_at(simplify_name, t, __FILE__, __LINE__, "simplify_node");
+
+                if (tex_name != NULL) {
+                    tree_renumber(t);
+                    t->size = 0;
+                    count_nodes(t->root, &t->size);
+                    latex_tree_dump(tex_name, t, get_random_simp_phrase());
+                }
+            }
             i++;
         }
     } else {

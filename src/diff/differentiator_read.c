@@ -9,6 +9,7 @@
 #include "tree_core.h"
 #include "tree_defs.h"
 #include "tree_ops.h"
+#include "differentiator_ops.h"
 #include "tree_traverse.h"
 
 /*

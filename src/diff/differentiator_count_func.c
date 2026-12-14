@@ -7,6 +7,8 @@
 
 #include "differentiator_diff.h"
 #include "differentiator_ops.h"
+#include "differentiator_simplify.h"
+#include "my_assert.h"
 #include "tree_core.h"
 #include "tree_defs.h"
 #include "tree_dump.h"
@@ -64,7 +66,10 @@ static double count_unary(OpType op, double a) {
 
 static tree_err_t count_node(Counter* p, Node* n, double* count) {
     if (!n || !p || !count) return TREE_OK;
-    if (p->err != TREE_OK) return p->err;
+    if (p->err != TREE_OK) {
+        //printf("I dumb\n");
+        return p->err;
+    }
 
     if (n->type == NUM_TYPE) {
         *count = VAL_(n);
@@ -118,10 +123,10 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
     Node* u = L_(n);
     Node* v = R_(n);
     if (n->type == OP_TYPE && n->data.op_data == OP_SEQ) {
-        p->err = eval_stmt(&(u), p);
-        eval_stmt(&(v), p, tex_name);
+        p->err = eval_stmt(&L_(n), p, tex_name);
+        eval_stmt(&R_(n), p, tex_name);
         if (p->err) return p->err;
-        return eval_stmt(&(u), p, tex_name);
+        return eval_stmt(&L_(n), p, tex_name);
     }
 
     if (n->type == OP_TYPE && n->data.op_data == OP_ASS) {
@@ -142,20 +147,19 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
 
         VAR_EXPR_(var_node) = expr_node;
 
-        double val = 0;
-        Counter p_ass = { . tree = p->tree, .err = TREE_OK, .can_count = true};
-        p->err = count_node(&p_ass, expr_node, &val);
+        double val    = 0;
+        Counter p_ass = {.tree = p->tree, .err = TREE_OK, .can_count = true};
+        p->err        = count_node(&p_ass, expr_node, &val);
 
         if (p_ass.can_count && p->err == TREE_OK) {
             VAR_(var_node) = val;
         }
-        return p->err
-
+        return p->err;
     }
-    
+
     if (n->type == OP_TYPE && n->data.op_data == OP_DIFF) {
         Node* expr = u;
-        Node* var = v;
+        Node* var  = v;
 
         if (!expr || !var || var->type != VAR_TYPE) {
             p->can_count = false;
@@ -166,9 +170,9 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
         temp_in.root = n;
 
         Tree diff_res = {0};
-        p->err = tree_diff(&temp_in, var->data.var_data, &diff_res);
+        p->err        = tree_diff(&temp_in, var->data.var_data, &diff_res);
         if (p->err != TREE_OK) return p->err;
-        latex_tree_dump(tex_name, &diff_res, "randow_phrase");
+        latex_tree_dump(tex_name, &diff_res, get_random_diff_phrase());
 
         p->err = tree_simplify(&diff_res, "ALL", tex_name);
         if (p->err != TREE_OK) {
@@ -190,32 +194,67 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
     return TREE_OK;
 }
 
-void fail_generation(Tree* t, const char* func_name) {
-    printf("Something went wrong while generating the response. Please try again later.");
-    fflush(stdout);
-    tree_dump_graph_at("ERROR", &t, __FILE__, __LINE__, func_name);
-    _Exit(1);
-}
-
-double diff_and_eval(Tree* t, FILE* dump) {
+double diff_and_eval(Tree* t, const char* tex_name) {
     if (!t) return TREE_OK;
-    assert_set_hook(tree_dump_hook, &t);
+    assert_set_hook(tree_dump_hook, t);
 
-    tree_err_t err = tree_simplify(&t, "ALL");
-    if (err)
-        fail_generation(t, "diff_and_eval");
+    tree_err_t err = tree_simplify(t, "ALL", tex_name);
+    if (err) {
+        printf("first simplify fail\n");
+        fail_generation("stdout", t, "diff_and_eval");
+    }
 
     Counter p;
-    p.err        = TREE_OK;
-    p.tree       = t;
+    p.err       = TREE_OK;
+    p.tree      = t;
+    p.can_count = true;
+
+    p.err = eval_stmt(&t->root, &p, tex_name);
+    if (p.err != TREE_OK) {
+        printf("eval_stmt fail\n");
+        fail_generation("stdout", t, "diff_and_eval");
+    }
+
+    p.err = tree_simplify(t, "ALL", tex_name);
+    if (p.err != TREE_OK) {
+        printf("last simplify failed\n");
+        fail_generation("stdout", t, "diff_and_eval");
+    }
+
+    Node* last_expr = t->root;
+    unwrap_last_stmt(&last_expr);
+
+    if (tex_name != NULL) {
+        Tree final_view = *t;
+        final_view.root = last_expr;
+        latex_tree_dump(tex_name, &final_view, "Итоговое упрощенное выражение:");
+    }
+
+    double count = 0.0;
     p.can_count  = true;
-    double count = 0;
+    p.err        = count_node(&p, last_expr, &count);
+    if (p.err != TREE_OK) {
+        printf("count node failed: %i\n", p.err);
+        fail_generation("stdout", t, "diff_and_eval");
+    }
 
-    eval_stmt(&t->root, &p);
+    if (!p.can_count) {
+        if (tex_name != NULL) {
+            FILE* f = fopen(tex_name, "a");
+            if (f) {
+                fprintf(f, "\\text{Численное значение не вычислено: в выражении остались неизвестные переменные.}\n\n");
+                fclose(f);
+            }
+        }
+        return NAN;
+    }
 
-    Node* count_root = t->root;
-    unwrap_last_stmt(&count_root);
-
-    count_node(&p, &count_root, &count);
+    if (tex_name != NULL) {
+        FILE* f = fopen(tex_name, "a");
+        if (f) {
+            fprintf(f, "\\textbf{Значение выражения в заданной точке:} $%g$\n\n", count);
+            fclose(f);
+        }
+    }
     return count;
 }

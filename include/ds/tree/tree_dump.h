@@ -1,13 +1,18 @@
 #pragma once
 
-#include "tree_fwd.h"
 #include "tree_errors.h"
+#include "tree_fwd.h"
 
-#define GV_BG "#1B1F24"         // фон
-#define GV_TEXT "#E6EDF3"       // текст
+#define GV_BG "#1B1F24"    // фон
+#define GV_TEXT "#E6EDF3"  // текст
 
 /* ---- Инициализация html файла с истроией дерева ----*/
 void tree_log_init();
+
+const char* get_random_eval_phrase(void);
+const char* get_random_diff_phrase(void);
+const char* get_random_simp_phrase(void);
+void fail_generation(const char* dump_name, Tree* t, const char* func_name);
 
 /* --------------- Определение всех дампов ------------------ */
 void tree_dump_hook(const char* tree, void* ctx);

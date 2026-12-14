@@ -5,4 +5,4 @@
 #include "tree_errors.h"
 #include "tree_fwd.h"
 
-double tree_count_func(Tree* t);
+double diff_and_eval(Tree* t, const char* tex_name);
