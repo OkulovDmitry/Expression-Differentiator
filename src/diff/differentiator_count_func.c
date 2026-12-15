@@ -24,7 +24,7 @@
 
 typedef struct Counter {
     Tree* tree;
-    tree_err_t err;  // первая возникшая ошибка
+    tree_err_t err;
     bool can_count;
 } Counter;
 
@@ -37,7 +37,7 @@ static double count_binary(OpType op, double a, double b) {
         case OP_MUL:
             return a * b;
         case OP_DIV:
-            if (b == 0.0) return false;  // деление на ноль — не упрощаем
+            if (b == 0.0) return false;
             return a / b;
         case OP_POW:
             return pow(a, b);
@@ -67,7 +67,6 @@ static double count_unary(OpType op, double a) {
 static tree_err_t count_node(Counter* p, Node* n, double* count) {
     if (!n || !p || !count) return TREE_OK;
     if (p->err != TREE_OK) {
-        //printf("I dumb\n");
         return p->err;
     }
 
@@ -86,6 +85,11 @@ static tree_err_t count_node(Counter* p, Node* n, double* count) {
     }
 
     if (n->type == OP_TYPE) {
+        if (n->data.op_data == OP_SEQ || n->data.op_data == OP_ASS || n->data.op_data == OP_DIFF) {
+            p->can_count = false;
+            return TREE_OK;
+        }
+
         double left_val  = 0;
         double right_val = 0;
         if (L_(n)) {
@@ -116,17 +120,16 @@ static tree_err_t count_node(Counter* p, Node* n, double* count) {
 static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
     if (!(node_ptr) || !(*node_ptr) || (p->err)) return TREE_OK;
 
-    //print_data(stdout, *node_ptr, p->tree->var_table);
-    //printf("\n");
 
     Node* n = *node_ptr;
     Node* u = L_(n);
     Node* v = R_(n);
     if (n->type == OP_TYPE && n->data.op_data == OP_SEQ) {
         p->err = eval_stmt(&L_(n), p, tex_name);
-        eval_stmt(&R_(n), p, tex_name);
         if (p->err) return p->err;
-        return eval_stmt(&L_(n), p, tex_name);
+        p->err = eval_stmt(&R_(n), p, tex_name);
+        if (p->err) return p->err;
+        return TREE_OK;
     }
 
     if (n->type == OP_TYPE && n->data.op_data == OP_ASS) {
@@ -138,7 +141,6 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
             return TREE_CORRYPTED;
         }
 
-        // если справа '=' стоит diff нужно вычислить производную
         if (expr_node->type == OP_TYPE && OP_(expr_node) == OP_DIFF) {
             p->err = eval_stmt(&R_(n), p, tex_name);
             if (p->err) return p->err;
@@ -160,19 +162,32 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
     if (n->type == OP_TYPE && n->data.op_data == OP_DIFF) {
         Node* expr = u;
         Node* var  = v;
-
         if (!expr || !var || var->type != VAR_TYPE) {
             p->can_count = false;
             return TREE_CORRYPTED;
         }
 
-        Tree temp_in = *p->tree;
-        temp_in.root = n;
+        if (tex_name != NULL) {
+            Tree expr_view = *p->tree;
+            expr_view.root = expr;
+            char diff_msg[512];
+            snprintf(diff_msg, sizeof(diff_msg), "Находим производную выражения по переменной $%s$:",
+                     p->tree->var_table->vars[var->data.var_data].name);
+            latex_tree_dump(tex_name, &expr_view, diff_msg);
+        }
 
+        Tree temp_in  = *p->tree;
+        temp_in.root  = n;
         Tree diff_res = {0};
-        p->err        = tree_diff(&temp_in, var->data.var_data, &diff_res);
+
+        p->err = tree_diff(&temp_in, var->data.var_data, &diff_res);
         if (p->err != TREE_OK) return p->err;
-        latex_tree_dump(tex_name, &diff_res, get_random_diff_phrase());
+
+        if (tex_name != NULL) {
+            char raw_diff_msg[512];
+            snprintf(raw_diff_msg, sizeof(raw_diff_msg), "Сырая производная (до упрощений): %s", get_random_diff_phrase());
+            latex_tree_dump(tex_name, &diff_res, raw_diff_msg);
+        }
 
         p->err = tree_simplify(&diff_res, "ALL", tex_name);
         if (p->err != TREE_OK) {
@@ -187,7 +202,6 @@ static tree_err_t eval_stmt(Node** node_ptr, Counter* p, const char* tex_name) {
         new_subtree->head = n->head;
         tree_node_destroy(n);
         *node_ptr = new_subtree;
-
         return TREE_OK;
     }
 
@@ -224,11 +238,16 @@ double diff_and_eval(Tree* t, const char* tex_name) {
     Node* last_expr = t->root;
     unwrap_last_stmt(&last_expr);
 
+    if (last_expr->type == OP_TYPE && last_expr->data.op_data == OP_ASS) {
+        last_expr = last_expr->right;
+    }
+
     if (tex_name != NULL) {
         Tree final_view = *t;
         final_view.root = last_expr;
         latex_tree_dump(tex_name, &final_view, "Итоговое упрощенное выражение:");
     }
+
 
     double count = 0.0;
     p.can_count  = true;

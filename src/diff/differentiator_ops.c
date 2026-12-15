@@ -49,11 +49,11 @@ bool is_num(const Node* n) {
 }
 
 bool is_zero(const Node* n) {
-    return is_num(n) && n->data.num_data < 1e-9;
+    return is_num(n) && fabs(n->data.num_data) < 1e-12;
 }
 
 bool is_one(const Node* n) {
-    return is_num(n) && fabs(n->data.num_data - 1.0) < 1e-9;
+    return is_num(n) && fabs(n->data.num_data - 1.0) < 1e-12;
 }
 
 bool is_mul(const Node* n) {
@@ -72,13 +72,13 @@ bool is_binary_operation(int op) {
 
 void unwrap_last_stmt(Node** root) {
     if (!root || !(*root)) return;
-
-    //printf("%i\n", root->data.op_data);
-
-    while ((*root)->type == OP_TYPE && (*root)->data.op_data == OP_SEQ)
-        if ((*root)->right) *root = (*root)->right;
-
-    //printf("%i\n", root->data.op_data);
+    while ((*root)->type == OP_TYPE && (*root)->data.op_data == OP_SEQ) {
+        if ((*root)->right) {
+            *root = (*root)->right;
+        } else {
+            break;
+        }
+    }
 }
 
 bool is_diff_command(const char* word) {

@@ -122,7 +122,7 @@ static void latex_dump_node(FILE* o, const Node* n, int min_prior, size_t* budge
 
     if (n->type == OP_TYPE && n->data.op_data == OP_SEQ) {
         latex_dump_node(o, n->left, 0, budget, table);
-        fputs("\n\\end{dmath*}\n\\begin{dmath*}\n", o);
+        fputs("\n\\]\n\\[\n", o);
         latex_dump_node(o, n->right, 0, budget, table);
         return;
     }
@@ -224,9 +224,9 @@ void latex_tree_dump(const char* name, const Tree* t, const char* comment) {
     }
 
     size_t budget = t->size;
-    fputs("\\begin{dmath*}\n", o);
+    fputs("\\[\n", o);
     latex_dump_node(o, t->root, 0, &budget, t->var_table);
-    fputs("\n\\end{dmath*}\n\n", o);
+    fputs("\n\\]\n", o);
 
     if (o != stderr && o != stdout) fclose(o);
 }

@@ -35,7 +35,7 @@ enum {
     MAX_NODE_LEN     = 1000,
     MAX_OF_NODES     = 1000,
     NUMBER_OF_CONSTS = 9,
-    MAX_TREE_DESTOYS = 2000,
+    MAX_TREE_DESTROYS = 6000,
 };
 
 /* -------------------------------- Определение структуры дерева -------------------------------- */

@@ -29,7 +29,7 @@ void tree_node_destroy(Node* n) {
     static int k = 0;
     k++;
     //printf("%i\n", k);
-    if (k > MAX_TREE_DESTOYS) return;
+    //if (k > MAX_TREE_DESTROYS) return;
     tree_node_destroy(n->left);
     tree_node_destroy(n->right);
     //printf("I WANT FREE\n");
@@ -51,7 +51,7 @@ void fill_vartable_poison(VarTable* table, size_t from) {
     for (size_t i = from; i < table->capacity; i++) {
         snprintf((table->vars[i]).name, (size_t)(MAX_VAR_LEN), "POISON%u", (unsigned int)i);
         (table->vars[i]).value = VAR_POISON;
-        (table->vars[i]).expr = NULL;
+        (table->vars[i]).expr  = NULL;
     }
 }
 
@@ -119,7 +119,6 @@ void tree_destroy(Tree* t) {
     t->line     = 0;
     t->name     = NULL;
 #endif
-    t = NULL;
 }
 
 /* ---- Вставка узла ---- */

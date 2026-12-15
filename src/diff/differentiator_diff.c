@@ -182,10 +182,6 @@ static Node* diff_node(const Node* n, Tree* result, size_t var_idx, tree_err_t* 
             OpType op = n->data.op_data;
             if (is_unary_operation(n->left, op)) return diff_unary_operation(n, result, err, var_idx);
             if (is_binary_operation(op)) return diff_binary_operation(op, n, result, err, var_idx);
-
-            //print_data(stdout, n, result->var_table);
-
-            //printf("err in diff_node\n");
             *err = TREE_WRONG_OP_CODE;
             return NULL;
         }
@@ -218,11 +214,11 @@ tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
     unwrap_last_stmt(&diff_root);
 
     if (diff_root->type == OP_TYPE && diff_root->data.op_data == OP_DIFF) {
-        Node* var = R_(diff_root);
+        Node* var  = R_(diff_root);
         Node* expr = L_(diff_root);
         if (var->type != VAR_TYPE) {
-            return TREE_CORRYPTED;
             tree_destroy(result);
+            return TREE_CORRYPTED;
         }
         var_idx = var->data.var_data;
 
@@ -235,7 +231,6 @@ tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
         result->root = diff_node(diff_root, result, var_idx, &err);
     }
 
-    //printf("%i\n", diff_root->data.op_data);
 
     if (err != TREE_OK) {
         tree_destroy(result);
@@ -246,7 +241,7 @@ tree_err_t tree_diff(const Tree* t, size_t var_idx, Tree* result) {
         return TREE_CORRYPTED;
     }
 
-    tree_renumber(result);  
+    tree_renumber(result);
     return tree_verify(result);
 }
 

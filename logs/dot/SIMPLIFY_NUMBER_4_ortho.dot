@@ -1,0 +1,276 @@
+digraph tree {
+  graph [dpi=110, bgcolor="#1B1F24", splines=true, pad=0.5, nodesep=1.6, ranksep=1.5];
+  node  [shape=rectangle, style="rounded,filled", fontcolor="#E6EDF3", fontsize=30, width=6.2, height=2.5, penwidth=3];
+  edge  [penwidth=2, arrowsize=1.0];
+  cell0 [shape="triangle" , fillcolor="#5e4592", color="#B392F0", label="ROOT\nkey: 7
+\ndata: +
+\ntype: op(7)\nhead: NO_HEAD\nleft_child: 3\nright_child: 13"];
+  cell1 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 3[2]\n\n/
+\ntype: op(7)\nhead: 7\nleft_child: 0\nright_child: 6"];
+  cell2 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 0[2]\n\n*
+\ntype: op(7)\nhead: 3\nleft_child: 1\nright_child: 4"];
+  cell3 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 1[2]\n\n^
+\ntype: op(7)\nhead: 0\nleft_child: 0\nright_child: 2"];
+  cell4 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 0[0]\n\nx: 2.000000
+\ntype: var(6)\nhead: 1\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell5 [style="invis", width=1];
+  cell6 [style="invis", width=1];
+  cell7 [style="invis", width=1];
+  cell8 [style="invis", width=1];
+  cell9 [style="invis", width=1];
+  cell10 [style="invis", width=1];
+  cell11 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 2[0]\n\n2
+\ntype: num(5)\nhead: 1\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell12 [style="invis", width=1];
+  cell13 [style="invis", width=1];
+  cell14 [style="invis", width=1];
+  cell15 [style="invis", width=1];
+  cell16 [style="invis", width=1];
+  cell17 [style="invis", width=1];
+  cell18 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 4[0]\n\n2
+\ntype: num(5)\nhead: 0\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell19 [style="invis", width=1];
+  cell20 [style="invis", width=1];
+  cell21 [style="invis", width=1];
+  cell22 [style="invis", width=1];
+  cell23 [style="invis", width=1];
+  cell24 [style="invis", width=1];
+  cell25 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 6[0]\n\nx: 2.000000
+\ntype: var(6)\nhead: 3\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell26 [style="invis", width=1];
+  cell27 [style="invis", width=1];
+  cell28 [style="invis", width=1];
+  cell29 [style="invis", width=1];
+  cell30 [style="invis", width=1];
+  cell31 [style="invis", width=1];
+  cell32 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 13[2]\n\n+
+\ntype: op(7)\nhead: 7\nleft_child: 9\nright_child: 15"];
+  cell33 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 9[2]\n\n*
+\ntype: op(7)\nhead: 13\nleft_child: 8\nright_child: 11"];
+  cell34 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 8[0]\n\n0
+\ntype: num(5)\nhead: 9\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell35 [style="invis", width=1];
+  cell36 [style="invis", width=1];
+  cell37 [style="invis", width=1];
+  cell38 [style="invis", width=1];
+  cell39 [style="invis", width=1];
+  cell40 [style="invis", width=1];
+  cell41 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 11[2]\n\n^
+\ntype: op(7)\nhead: 9\nleft_child: 10\nright_child: 12"];
+  cell42 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 10[0]\n\nx: 2.000000
+\ntype: var(6)\nhead: 11\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell43 [style="invis", width=1];
+  cell44 [style="invis", width=1];
+  cell45 [style="invis", width=1];
+  cell46 [style="invis", width=1];
+  cell47 [style="invis", width=1];
+  cell48 [style="invis", width=1];
+  cell49 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 12[0]\n\n2
+\ntype: num(5)\nhead: 11\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell50 [style="invis", width=1];
+  cell51 [style="invis", width=1];
+  cell52 [style="invis", width=1];
+  cell53 [style="invis", width=1];
+  cell54 [style="invis", width=1];
+  cell55 [style="invis", width=1];
+  cell56 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 15[2]\n\n*
+\ntype: op(7)\nhead: 13\nleft_child: 14\nright_child: 19"];
+  cell57 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 14[0]\n\n1.60944
+\ntype: num(5)\nhead: 15\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell58 [style="invis", width=1];
+  cell59 [style="invis", width=1];
+  cell60 [style="invis", width=1];
+  cell61 [style="invis", width=1];
+  cell62 [style="invis", width=1];
+  cell63 [style="invis", width=1];
+  cell64 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 19[2]\n\n*
+\ntype: op(7)\nhead: 15\nleft_child: 17\nright_child: 24"];
+  cell65 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 17[2]\n\n^
+\ntype: op(7)\nhead: 19\nleft_child: 16\nright_child: 18"];
+  cell66 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 16[0]\n\nx: 2.000000
+\ntype: var(6)\nhead: 17\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell67 [style="invis", width=1];
+  cell68 [style="invis", width=1];
+  cell69 [style="invis", width=1];
+  cell70 [style="invis", width=1];
+  cell71 [style="invis", width=1];
+  cell72 [style="invis", width=1];
+  cell73 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 18[0]\n\n2
+\ntype: num(5)\nhead: 17\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell74 [style="invis", width=1];
+  cell75 [style="invis", width=1];
+  cell76 [style="invis", width=1];
+  cell77 [style="invis", width=1];
+  cell78 [style="invis", width=1];
+  cell79 [style="invis", width=1];
+  cell80 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 24[2]\n\n+
+\ntype: op(7)\nhead: 19\nleft_child: 21\nright_child: 28"];
+  cell81 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 21[2]\n\n*
+\ntype: op(7)\nhead: 24\nleft_child: 20\nright_child: 22"];
+  cell82 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 20[0]\n\n0
+\ntype: num(5)\nhead: 21\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell83 [style="invis", width=1];
+  cell84 [style="invis", width=1];
+  cell85 [style="invis", width=1];
+  cell86 [style="invis", width=1];
+  cell87 [style="invis", width=1];
+  cell88 [style="invis", width=1];
+  cell89 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 22[1]\n\nln
+\ntype: op(7)\nhead: 21\nleft_child: NO_LEFT_CHILD\nright_child: 23"];
+  cell90 [style="invis", width=1];
+  cell91 [style="invis", width=1];
+  cell92 [style="invis", width=1];
+  cell93 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 23[0]\n\nx: 2.000000
+\ntype: var(6)\nhead: 22\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell94 [style="invis", width=1];
+  cell95 [style="invis", width=1];
+  cell96 [style="invis", width=1];
+  cell97 [style="invis", width=1];
+  cell98 [style="invis", width=1];
+  cell99 [style="invis", width=1];
+  cell100 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 28[2]\n\n/
+\ntype: op(7)\nhead: 24\nleft_child: 26\nright_child: 29"];
+  cell101 [shape="triangle", fillcolor="#3B2322", color="#FB7185", style="rounded,filled", label="key: 26[2]\n\n*
+\ntype: op(7)\nhead: 28\nleft_child: 25\nright_child: 27"];
+  cell102 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 25[0]\n\n2
+\ntype: num(5)\nhead: 26\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell103 [style="invis", width=1];
+  cell104 [style="invis", width=1];
+  cell105 [style="invis", width=1];
+  cell106 [style="invis", width=1];
+  cell107 [style="invis", width=1];
+  cell108 [style="invis", width=1];
+  cell109 [shape="box", fillcolor="#2F5D8A", color="#6CA6E0", style="rounded,filled", label="key: 27[0]\n\n1
+\ntype: num(5)\nhead: 26\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell110 [style="invis", width=1];
+  cell111 [style="invis", width=1];
+  cell112 [style="invis", width=1];
+  cell113 [style="invis", width=1];
+  cell114 [style="invis", width=1];
+  cell115 [style="invis", width=1];
+  cell116 [shape="ellipse", fillcolor="#1A3636", color="#2DD48F", style="rounded,filled", label="key: 29[0]\n\nx: 2.000000
+\ntype: var(6)\nhead: 28\nleft_child: NO_LEFT_CHILD\nright_child: NO_RIGHT_CHILD"];
+  cell117 [style="invis", width=1];
+  cell118 [style="invis", width=1];
+  cell119 [style="invis", width=1];
+  cell4:s -> cell5:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell4:s -> cell6:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell4:s -> cell7:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell3:w -> cell4:n [color="#187a06", headclip=true];
+  cell3:s -> cell8:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell3:s -> cell9:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell3:s -> cell10:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell11:s -> cell12:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell11:s -> cell13:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell11:s -> cell14:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell3:e -> cell11:n [color="#F0883E:#F0883E", headclip=true];
+  cell2:w -> cell3:n [color="#187a06", headclip=true];
+  cell2:s -> cell15:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell2:s -> cell16:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell2:s -> cell17:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell18:s -> cell19:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell18:s -> cell20:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell18:s -> cell21:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell2:e -> cell18:n [color="#F0883E:#F0883E", headclip=true];
+  cell1:w -> cell2:n [color="#187a06", headclip=true];
+  cell1:s -> cell22:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell1:s -> cell23:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell1:s -> cell24:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell25:s -> cell26:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell25:s -> cell27:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell25:s -> cell28:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell1:e -> cell25:n [color="#F0883E:#F0883E", headclip=true];
+  cell0:w -> cell1:n [color="#187a06", headclip=true];
+  cell0:s -> cell29:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell0:s -> cell30:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell0:s -> cell31:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell34:s -> cell35:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell34:s -> cell36:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell34:s -> cell37:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell33:w -> cell34:n [color="#187a06", headclip=true];
+  cell33:s -> cell38:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell33:s -> cell39:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell33:s -> cell40:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell42:s -> cell43:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell42:s -> cell44:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell42:s -> cell45:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell41:w -> cell42:n [color="#187a06", headclip=true];
+  cell41:s -> cell46:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell41:s -> cell47:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell41:s -> cell48:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell49:s -> cell50:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell49:s -> cell51:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell49:s -> cell52:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell41:e -> cell49:n [color="#F0883E:#F0883E", headclip=true];
+  cell33:e -> cell41:n [color="#F0883E:#F0883E", headclip=true];
+  cell32:w -> cell33:n [color="#187a06", headclip=true];
+  cell32:s -> cell53:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell32:s -> cell54:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell32:s -> cell55:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell57:s -> cell58:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell57:s -> cell59:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell57:s -> cell60:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell56:w -> cell57:n [color="#187a06", headclip=true];
+  cell56:s -> cell61:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell56:s -> cell62:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell56:s -> cell63:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell66:s -> cell67:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell66:s -> cell68:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell66:s -> cell69:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell65:w -> cell66:n [color="#187a06", headclip=true];
+  cell65:s -> cell70:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell65:s -> cell71:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell65:s -> cell72:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell73:s -> cell74:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell73:s -> cell75:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell73:s -> cell76:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell65:e -> cell73:n [color="#F0883E:#F0883E", headclip=true];
+  cell64:w -> cell65:n [color="#187a06", headclip=true];
+  cell64:s -> cell77:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell64:s -> cell78:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell64:s -> cell79:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell82:s -> cell83:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell82:s -> cell84:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell82:s -> cell85:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell81:w -> cell82:n [color="#187a06", headclip=true];
+  cell81:s -> cell86:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell81:s -> cell87:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell81:s -> cell88:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell89:s -> cell90:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell89:s -> cell91:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell89:s -> cell92:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell93:s -> cell94:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell93:s -> cell95:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell93:s -> cell96:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell89:e -> cell93:n [color="#F0883E:#F0883E", headclip=true];
+  cell81:e -> cell89:n [color="#F0883E:#F0883E", headclip=true];
+  cell80:w -> cell81:n [color="#187a06", headclip=true];
+  cell80:s -> cell97:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell80:s -> cell98:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell80:s -> cell99:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell102:s -> cell103:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell102:s -> cell104:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell102:s -> cell105:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell101:w -> cell102:n [color="#187a06", headclip=true];
+  cell101:s -> cell106:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell101:s -> cell107:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell101:s -> cell108:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell109:s -> cell110:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell109:s -> cell111:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell109:s -> cell112:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell101:e -> cell109:n [color="#F0883E:#F0883E", headclip=true];
+  cell100:w -> cell101:n [color="#187a06", headclip=true];
+  cell100:s -> cell113:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell100:s -> cell114:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell100:s -> cell115:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell116:s -> cell117:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell116:s -> cell118:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell116:s -> cell119:n [color="#8B949E", style=invis, weigh=10000, headclip=true];
+  cell100:e -> cell116:n [color="#F0883E:#F0883E", headclip=true];
+  cell80:e -> cell100:n [color="#F0883E:#F0883E", headclip=true];
+  cell64:e -> cell80:n [color="#F0883E:#F0883E", headclip=true];
+  cell56:e -> cell64:n [color="#F0883E:#F0883E", headclip=true];
+  cell32:e -> cell56:n [color="#F0883E:#F0883E", headclip=true];
+  cell0:e -> cell32:n [color="#F0883E:#F0883E", headclip=true];
+  { rank=TB; cell0; cell1; cell2; cell3; cell4; cell5; cell6; cell7; cell8; cell9; cell10; cell11; cell12; cell13; cell14; cell15; cell16; cell17; cell18; cell19; cell20; cell21; cell22; cell23; cell24; cell25; cell26; cell27; cell28; cell29; }
+}

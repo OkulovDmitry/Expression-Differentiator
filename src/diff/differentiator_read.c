@@ -179,7 +179,6 @@ static Node* parse_program(Parser* p) {
         NodeElem d      = {.op_data = OP_SEQ};
         first_statement = create_new_node(p, OP_TYPE, d, first_statement, second_statement);
         if (!first_statement) {
-            //printf("I was here\n");
             return NULL;
         }
     }
@@ -200,7 +199,7 @@ static Node* parse_statement(Parser* p) {
         char word[MAX_VAR_LEN];
         size_t len = 0;
 
-        while (isalpha((unsigned char)*p->pos) || *p->pos == '_' || (c >= '0' && c <= '9')) {
+        while (isalpha((unsigned char)*p->pos) || *p->pos == '_' || (*p->pos >= '0' && *p->pos <= '9')) {
             if (len + 1 >= MAX_VAR_LEN) {
                 p->err = TREE_VAR_WRONG_FORMAT;
                 return NULL;
@@ -249,9 +248,6 @@ static Node* parse_statement(Parser* p) {
     } else {
         return parse_expr(p);
     }
-
-    p->err = TREE_CORRYPTED;
-    return NULL;
 }
 
 static Node* parse_factor(Parser* p) {
@@ -268,7 +264,6 @@ static Node* parse_factor(Parser* p) {
             tree_node_destroy(inner);
             return NULL;
         }
-        //printf("now symbol after ): %c\n", *(p->pos+1));
         p->pos++;
         return inner;
     }
@@ -385,7 +380,6 @@ static Node* parse_factor(Parser* p) {
         return create_new_node(p, VAR_TYPE, d, NULL, NULL);
     }
 
-    //printf("I was here\n");
     p->err = ERROR_INVALID_NODE_CONTENT;
     return NULL;
 }
@@ -475,9 +469,7 @@ tree_err_t diff_read(Tree* t, const char* name) {
         if (!t->root) p.err = ERROR_NULL_FILE;
     }
     if (p.err != TREE_OK) {
-        //printf("I was here\n");
         tree_destroy(t);
-        //printf("I WAS HERE\n");
         return p.err;
     }
 
